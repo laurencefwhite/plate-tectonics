@@ -52,17 +52,34 @@ button{font:inherit;color:inherit}
 #brand .shelf{pointer-events:auto;margin:0 0 0 16px;vertical-align:4px}
 #brand p{margin:2px 0 0;color:var(--ink-faint);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
 
-#layers{left:16px;top:84px;width:212px;padding:12px 14px}
+#layers{left:16px;top:84px;width:248px;padding:12px 14px}
+.fold{position:absolute;top:9px;right:9px;z-index:1;width:24px;height:24px;padding:0;border-radius:7px;border:1px solid rgba(255,255,255,.12);background:rgba(13,18,29,.6);color:var(--ink-faint);cursor:pointer;font-size:15px;line-height:20px}
+.fold:hover{color:var(--ink);border-color:rgba(255,255,255,.3)}
+.tab{position:absolute;z-index:3;display:none;align-items:center;min-height:34px;padding:0 14px;border-radius:999px;background:var(--panel);border:1px solid var(--panel-brd);color:var(--ink-dim);cursor:pointer;font-size:12px;letter-spacing:.04em;box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tab:hover{color:var(--ink);border-color:rgba(255,255,255,.3)}
+#tab-layers{left:16px;top:84px}
+#tab-now{right:16px;top:16px}
+body.fold-layers #layers,body.fold-now #now{display:none}
+body.fold-layers #tab-layers,body.fold-now #tab-now{display:flex}
+.panel ::-webkit-scrollbar,.panel::-webkit-scrollbar{width:10px;height:10px}
+.panel ::-webkit-scrollbar-track,.panel::-webkit-scrollbar-track{background:transparent}
+.panel ::-webkit-scrollbar-thumb,.panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+.panel ::-webkit-scrollbar-thumb:hover,.panel::-webkit-scrollbar-thumb:hover{background-color:rgba(142,208,255,.45)}
+.panel ::-webkit-scrollbar-button,.panel::-webkit-scrollbar-button{display:none;height:0;width:0}
+.panel ::-webkit-scrollbar-corner,.panel::-webkit-scrollbar-corner{background:transparent}
+#layers h3{padding-right:26px}
 #layers h3{margin:0 0 8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);font-weight:500}
 #layers .chips{display:flex;flex-wrap:wrap;gap:6px}
 #key{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--ink-dim)}
 #key span{display:flex;align-items:center;gap:8px}
 #key svg{flex:none}
 
-#now{right:16px;top:16px;width:300px;padding:14px 16px}
+#now{right:16px;top:16px;width:340px;padding:14px 16px}
+#now .when{padding-right:26px}
 #now .when{font-family:var(--serif);font-size:24px;font-weight:300;line-height:1.15}
 #now .where{margin-top:4px;color:var(--ink-dim);font-size:12px}
 #now .what{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);color:var(--ink-dim);font-size:12.5px;line-height:1.5}
+#now .what{max-height:max(70px,calc(100vh - 500px));overflow:auto}
 #now .what:empty{display:none}
 #now .ev+.ev{margin-top:8px}
 #now .ev b{font-weight:500}
@@ -82,6 +99,15 @@ select.chip{appearance:none;-webkit-appearance:none;padding-right:20px;backgroun
 select.chip option{background:#111827;color:var(--ink)}
 
 #views{position:absolute;right:16px;bottom:calc(var(--clock-h) + 28px);z-index:2;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#vseg{display:flex;border:1px solid rgba(255,255,255,.14);border-radius:999px;overflow:hidden}
+#vseg button{padding:5px 11px;border:0;background:rgba(255,255,255,.04);color:var(--ink-dim);cursor:pointer;font-size:12px;white-space:nowrap}
+#vseg button:hover{background:rgba(255,255,255,.09);color:var(--ink)}
+#vseg button.on{background:rgba(142,208,255,.16);color:var(--ink)}
+#flatonly{display:none;flex-direction:column;gap:6px;align-items:flex-end}
+body.flat #flatonly{display:flex}
+#mnote{display:none;max-width:210px;text-align:right;font-size:11px;line-height:1.4;color:var(--ink-faint)}
+body.flat.merc #mnote{display:block}
+body.flat #globe{cursor:grab}
 #tip{position:absolute;z-index:5;pointer-events:none;background:rgba(10,14,24,.94);border:1px solid var(--panel-brd);border-radius:9px;padding:7px 10px;font-size:12px;line-height:1.45;max-width:290px;display:none;box-shadow:var(--shadow)}
 #tip b{font-weight:500}
 #tip small{color:var(--ink-dim)}
@@ -92,11 +118,15 @@ select.chip option{background:#111827;color:var(--ink)}
   :root{--clock-h:124px}
   #brand h1{font-size:20px}
   #brand p{display:none}
-  #layers{display:none}
+  #layers{left:8px;right:8px;top:48px;width:auto}
+  #key{max-height:18vh;overflow:auto}
+  #tab-layers{left:8px;top:48px}
+  #tab-now{right:8px;top:8px}
   #views{right:8px;bottom:calc(var(--clock-h) + 16px)}
   #now{left:8px;right:8px;top:48px;width:auto;padding:9px 12px}
   #now .when{font-size:18px}
   #now .what{display:none}
+  #now{width:auto}
   #clock{left:8px;right:8px;bottom:8px;gap:8px;padding:8px 10px}
   #clock .left{width:auto}
   #credit{display:none}
@@ -110,6 +140,7 @@ select.chip option{background:#111827;color:var(--ink)}
 </div>
 <div id="brand"><h1>Plate Tectonics</h1><a class="shelf" href="https://laurencefwhite.github.io/globe-shelf/" title="All the globes">&lsaquo; The Globe Shelf</a><p>The plates of the last billion years</p></div>
 <div id="layers" class="panel">
+  <button class="fold" data-fold="layers" title="Put the layers panel away" aria-label="Put the layers panel away">&lsaquo;</button>
   <h3>Show</h3>
   <div class="chips">
     <button class="chip on" data-layer="plates">Plates</button>
@@ -127,6 +158,7 @@ select.chip option{background:#111827;color:var(--ink)}
   </div>
 </div>
 <div id="now" class="panel">
+  <button class="fold" data-fold="now" title="Put the time panel away" aria-label="Put the time panel away">&rsaquo;</button>
   <div class="when" id="when">–</div>
   <div class="where" id="where"></div>
   <div class="what" id="what"></div>
@@ -142,7 +174,14 @@ select.chip option{background:#111827;color:var(--ink)}
   </div>
   <div id="scrub"><canvas id="scrubcv"></canvas></div>
 </div>
+<button class="tab" id="tab-layers" data-unfold="layers" title="Bring back the layers panel">Layers &rsaquo;</button>
+<button class="tab" id="tab-now" data-unfold="now" title="Bring back the time panel">&lsaquo; Now</button>
 <div id="views">
+  <div id="vseg"><button data-mode="globe" class="on">Globe</button><button data-mode="flat">Flat map</button></div>
+  <div id="flatonly">
+    <select id="projsel" class="chip" aria-label="Map projection"><option value="eq">Equal Earth</option><option value="cea">Equal area (rectangular)</option><option value="merc">Mercator</option></select>
+    <div id="mnote">Mercator enlarges areas towards the poles.</div>
+  </div>
   <select id="follow" class="chip" aria-label="Follow a continent" title="Keep a continent in the middle of the view as the plates move">
     <option value="">Follow: none</option>
   </select>
@@ -323,6 +362,7 @@ function frameAt(tf) {
   var keys = Object.keys(frames);
   if (keys.length > 12) keys.sort(function (a, b) { return Math.abs(a - tf) - Math.abs(b - tf); }).slice(12).forEach(function (k) {
     if (GL && frames[k].plates.set) GL.drop(frames[k].plates.set);
+    if (GL && frames[k].wide) BK.forEach(function (kk) { if (frames[k].wide[kk] && frames[k].wide[kk].set) GL.dropWide(frames[k].wide[kk].set); });
     delete frames[k];
   });
   return F;
@@ -379,7 +419,7 @@ function place() {
   var F = frameAt(tf);
   if (!F) { for (var d = FRAME; d <= 60 && !F; d += FRAME) F = frames[tf - d] || frames[tf + d] || null; }
   if (t !== shownT) { placeLayer(coastL, t); placeLayer(crustL, t); shownT = t; }
-  if (F && (F !== curFrame || F.qT !== t)) { placeLayer(F.plates, t, F.t); placeSecs(F, t); F.qT = t; }
+  if (F && (F !== curFrame || F.qT !== t)) { placeLayer(F.plates, t, F.t); placeSecs(F, t); if (GL) wideFor(F); F.qT = t; }
   curFrame = F;
 }
 
@@ -389,13 +429,59 @@ var GL = (window.GlobeGL && !/[?&]gl=0\b/.test(location.search)) ? GlobeGL.creat
 if (GL) glCv.addEventListener('webglcontextlost', function (e) {
   e.preventDefault(); GL = null;
   [coastL, crustL].forEach(function (L) { L.set = null; });
-  Object.keys(frames).forEach(function (k) { frames[k].plates.set = null; });
+  Object.keys(frames).forEach(function (k) { frames[k].plates.set = null; frames[k].wide = null; });
   scheduleDraw();
 });
 var W = 1, H = 1, DPR = 1, R0 = 1, CX = 0, CY = 0, narrow = false;
 var rotation = [-20, -10], zoom = 1;
-var projection = d3.geoOrthographic().clipAngle(90).precision(0.4);
-var path = d3.geoPath(projection, ctx);
+/* the view: a globe (orthographic) or a flat map (Equal Earth, a rectangular equal-area map or Mercator). In a flat map
+   rotation[0] is minus the central meridian, rotation[1] is not used, pany is the vertical pan (in pixels at scale 1)
+   and zoom 1 shows the whole world, once, in the map window: the free space between the open panels, the time scale
+   and the top. Dragging slides the central meridian, so longitude wraps endlessly. */
+var mode = 'globe', flat = false, pk = 'eq', pany = 0, zs = { globe: 1, flat: null }, projExplicit = false, autoFill = true;
+var PARALLEL = 30, MERC_LAT = 80;
+var projG = d3.geoOrthographic().clipAngle(90).precision(0.4);
+var PJ = { eq: d3.geoEqualEarth().precision(0.5), cea: GlobeGL.d3CylindricalEqualArea(PARALLEL).precision(0.5), merc: d3.geoMercator().precision(0.5) };
+var pathG = d3.geoPath(projG, ctx), PH = {};
+Object.keys(PJ).forEach(function (k) { PH[k] = d3.geoPath(PJ[k], ctx); });
+var projection = projG, path = pathG;
+var KIND = { eq: 'equalEarth', cea: 'cylindricalEqualArea', merc: 'mercator' };
+/* each flat projection at scale 1: the width of the whole map and the vertical extent drawn (Mercator stops at 80 degrees) */
+function unitOf(k) {
+  var p = k === 'eq' ? d3.geoEqualEarth() : k === 'cea' ? GlobeGL.d3CylindricalEqualArea(PARALLEL) : d3.geoMercator(), lm = k === 'merc' ? MERC_LAT : 90;
+  p.scale(1).translate([0, 0]).rotate([0, 0]).center([0, 0]).clipExtent(null);
+  return { p: p, lm: lm, xw: 2 * Math.abs(p([179.9999, 0])[0]), yn: p([0, lm])[1], ys: p([0, -lm])[1] };
+}
+var FB = { eq: unitOf('eq'), cea: unitOf('cea'), merc: unitOf('merc') };
+try { var sv0 = JSON.parse(localStorage.getItem('tp-view') || '{}'); if (sv0.pv === 4 && FB[sv0.proj]) { pk = sv0.proj; projExplicit = true; } } catch (e) {}
+var FW = 1, FH = 1, FTop = 0, FCX = 0, FCY = 0, FS = 1, FTY = 0, GLFLAT = !!(GL && GL.canFlat()), flatOK = false, glShown = true;
+
+/* The side panels, put away and brought back one by one; remembered in this browser. Each way of looking keeps its own
+   choices: g wide globe, f wide flat map, p phone width (globe or flat). Where nothing is chosen the default is: open,
+   except on phones and where the flat map would have under FLATMIN px with both panels open (PANELS_W), when the
+   panels start put away as pills. */
+var FOLDS = { g: {}, f: {}, p: {} }, FOLD = { layers: false, now: false }, FLATMIN = 700, PANELS_W = 680;
+try {
+  var fs0 = JSON.parse(localStorage.getItem('tp-fold') || '{}');
+  if (fs0.v === 3) ['g', 'f', 'p'].forEach(function (m) { ['layers', 'now'].forEach(function (k) { if (fs0[m] && typeof fs0[m][k] === 'boolean') FOLDS[m][k] = fs0[m][k]; }); });
+  else ['layers', 'now'].forEach(function (k) { if (typeof fs0[k] === 'boolean') FOLDS.g[k] = fs0[k]; });
+} catch (e) {}
+function foldMode() { return narrow ? 'p' : flat ? 'f' : 'g'; }
+function foldDefault(m) { return m === 'p' || (m === 'f' && W - PANELS_W < FLATMIN); }
+function syncFold() {
+  var m = foldMode();
+  ['layers', 'now'].forEach(function (k) {
+    FOLD[k] = typeof FOLDS[m][k] === 'boolean' ? FOLDS[m][k] : foldDefault(m);
+    document.body.classList.toggle('fold-' + k, FOLD[k]);
+  });
+}
+function setFold(k, v) {
+  FOLDS[foldMode()][k] = v;
+  try { localStorage.setItem('tp-fold', JSON.stringify({ v: 3, g: FOLDS.g, f: FOLDS.f, p: FOLDS.p })); } catch (e) {}
+  relayout(true);
+}
+document.querySelectorAll('[data-fold]').forEach(function (b) { b.addEventListener('click', function () { setFold(b.dataset.fold, true); }); });
+document.querySelectorAll('[data-unfold]').forEach(function (b) { b.addEventListener('click', function () { setFold(b.dataset.unfold, false); }); });
 var FX = [0, 0, 0], FY = [0, 0, 0], viewV = [1, 0, 0];
 var layers = { plates: true, bounds: true, crust: true, coast: true, grid: true };
 
@@ -404,20 +490,147 @@ function resize() {
   narrow = W <= 820;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   if (GL) GL.resize(W, H, DPR); else { glCv.width = 1; glCv.height = 1; }
-  var clockH = narrow ? 140 : 164;
-  var left = narrow ? 0 : 240, right = narrow ? 0 : 320;
-  CX = left + (W - left - right) / 2; CY = (H - clockH) / 2 + (narrow ? 34 : 6);
-  R0 = Math.max(80, Math.min((W - left - right) * 0.46, (H - clockH) * 0.44));
   sizeScrub();
+  relayout(false);
+}
+/* The free space for the globe or the map is what the open panels and the time scale actually leave, measured. The
+   globe and the map are centred in it, with a short ease when a panel opens or closes. */
+function rectOf(id) { var e = document.getElementById(id); if (!e || !e.getClientRects().length) return null; var r = e.getBoundingClientRect(); return r.width && r.height ? r : null; }
+var LT = null, layAnim = null, GAP = 12;
+function layoutTarget() {
+  var l = rectOf('layers'), n = rectOf('now'), c = rectOf('clock'), L = 0, R = W, T = 0, B = H;
+  if (!narrow) {
+    document.getElementById('now').style.top = '';
+    if (l) L = l.right + GAP;
+    if (n) R = Math.min(R, n.left - GAP);
+    B = c ? c.top - GAP : H - 160;
+    /* the title sits in the top-left corner: when a flat map is too tall for the slack to clear it, start below it */
+    if (flat) {
+      var U = FB[pk], mh = Math.min((R - L) * 0.96 / U.xw * (U.ys - U.yn), (B - T) * 0.96);
+      if ((B - T - mh) / 2 < 70) T = 70;
+    }
+  } else {
+    /* on a phone the panels stack under the title; a put-away layers panel leaves its pill in that row */
+    var stack = l ? l.bottom + 6 : 88;
+    if (n) { document.getElementById('now').style.top = stack + 'px'; stack = document.getElementById('now').getBoundingClientRect().bottom + 6; }
+    T = stack; B = c ? c.top - GAP : H - 140;
+  }
+  return { L: L, R: R, T: T, B: B };
+}
+function sameLayout(a, b) { return ['L', 'R', 'T', 'B'].every(function (k) { return Math.abs(a[k] - b[k]) < 4; }); }
+function applyLayout(t) {
+  var aw = Math.max(t.R - t.L, 160), ah = Math.max(t.B - t.T, 160);
+  CX = (t.L + t.R) / 2; CY = (t.T + t.B) / 2; R0 = Math.max(70, Math.min(aw * 0.46, ah * 0.44));
+  FCX = CX; FCY = CY; FW = aw; FH = ah; FTop = CY - ah / 2;
+  if (flat && autoFill && narrow && H > W) zoom = fillZoom();
+}
+function relayout(animate) {
+  syncFold();
+  var t = layoutTarget();
+  if (LT && sameLayout(LT, t)) { /* unchanged */ }
+  else if (LT && animate) { layAnim = { from: { L: FCX - FW / 2, R: FCX + FW / 2, T: FTop, B: FTop + FH }, to: t, t0: 0 }; LT = t; }
+  else { LT = t; layAnim = null; applyLayout(t); }
   scheduleDraw();
 }
+function stepLayout(now) {
+  if (!layAnim) return false;
+  if (!layAnim.t0) layAnim.t0 = now;
+  var u = Math.min(1, (now - layAnim.t0) / 240), e = 1 - Math.pow(1 - u, 3), a = layAnim.from, b = layAnim.to, o = {};
+  ['L', 'R', 'T', 'B'].forEach(function (k) { o[k] = a[k] + (b[k] - a[k]) * e; });
+  applyLayout(o);
+  if (u >= 1) layAnim = null;
+  return u < 1;
+}
+if (window.ResizeObserver) {
+  var roPend = false, ro = new ResizeObserver(function () { if (!roPend) { roPend = true; requestAnimationFrame(function () { roPend = false; relayout(true); }); } });
+  ['layers', 'now', 'clock'].forEach(function (id) { ro.observe(document.getElementById(id)); });
+}
+function flatFit() { var B = FB[pk]; return Math.min(FW * 0.96 / B.xw, FH * 0.96 / (B.ys - B.yn)); }
+/* the zoom at which the map fills the height of the window (portrait phones open this way) */
+function fillZoom() { var B = FB[pk]; return clamp(FH * 0.96 / (flatFit() * (B.ys - B.yn)), 1, zmax()); }
+function zmin() { return flat ? 1 : 0.8; }
+function zmax() { return flat ? 14 : 10; }
+function wrap180(x) { return ((x + 180) % 360 + 360) % 360 - 180; }
+/* the one place the projection is set for the view shown */
 function applyProjection() {
+  if (flat) return applyFlat();
+  projection = projG; path = pathG;
   projection.scale(R0 * zoom).translate([CX, CY]).rotate(rotation);
   var r = R0 * zoom, dl = rotation[0] * DEG, dp = rotation[1] * DEG;
   FX = [r * Math.sin(dl), r * Math.cos(dl), 0];
   FY = [-r * Math.sin(dp) * Math.cos(dl), r * Math.sin(dp) * Math.sin(dl), -r * Math.cos(dp)];
   viewV = unitv([-rotation[0], -rotation[1]]);
 }
+function applyFlat() {
+  var B = FB[pk], p = PJ[pk];
+  projection = p; path = PH[pk];
+  var s = flatFit() * zoom, ty0 = FCY - s * (B.yn + B.ys) / 2, ty = ty0 + pany * s;
+  if (s * (B.ys - B.yn) > FH) ty = clamp(ty, FTop + FH - s * B.ys, FTop - s * B.yn); else ty = ty0;
+  pany = (ty - ty0) / s; FS = s; FTY = ty;
+  p.rotate([rotation[0], 0]).scale(s).translate([FCX, ty]);
+}
+function panyFor(lat) { var B = FB[pk]; return (B.yn + B.ys) / 2 - B.p([0, clamp(lat, -B.lm, B.lm)])[1]; }
+function centreLat() { applyProjection(); var ll = flat && projection.invert([FCX, FCY]); return ll && isFinite(ll[1]) ? ll[1] : 0; }
+/* the map window: in a flat map nothing is drawn or answers the pointer outside it */
+function winRect() { return flat ? { x0: FCX - FW / 2, x1: FCX + FW / 2, y0: FTop, y1: FTop + FH } : null; }
+function inWin(x, y) { var w = winRect(); return !w || (x >= w.x0 && x <= w.x1 && y >= w.y0 && y <= w.y1); }
+/* the place under a screen point, or null off the map */
+function flatInvert(x, y) {
+  if (!inWin(x, y)) return null;
+  var ll = projection.invert([x, y]);
+  if (!ll || !isFinite(ll[0]) || !isFinite(ll[1])) return null;
+  if (Math.abs(ll[1]) > FB[pk].lm + 1e-6) return null;
+  var q = projection(ll);
+  if (!q || Math.hypot(q[0] - x, q[1] - y) > 2) return null;
+  return ll;
+}
+/* the edge of the whole map as a path on the 2D canvas */
+function flatOutline() {
+  if (pk === 'eq') { path({ type: 'Sphere' }); return; }
+  var B = FB[pk], c = -rotation[0], y0 = projection([c, B.lm])[1], y1 = projection([c, -B.lm])[1];
+  ctx.rect(FCX - FS * B.xw / 2, y0, FS * B.xw, y1 - y0);
+}
+/* pan (and so wrap) until place ll0 lies under the screen point x, y */
+function panTo(ll0, x, y) {
+  for (var it = 0; it < 3; it++) {
+    applyProjection();
+    var p = projection(ll0), a = projection([ll0[0] - 0.4, ll0[1]]), b = projection([ll0[0] + 0.4, ll0[1]]);
+    if (!p) return;
+    var k = (b[0] - a[0]) / 0.8;
+    if (!(k > 0) || k > FS * FB[pk].xw / 90) k = FS * FB[pk].xw / 360;
+    rotation[0] += wrap180((x - p[0]) / k);
+    pany += (y - p[1]) / FS;
+  }
+}
+function setMode(m, k) {
+  if (k && k !== pk && flat) {
+    pk = k; autoFill = true; relayout(false);
+    zoom = narrow && H > W ? fillZoom() : 1; pany = 0;
+  }
+  if (k) { pk = k; document.getElementById('projsel').value = k; document.body.classList.toggle('merc', k === 'merc'); }
+  if (m && m !== mode) {
+    zs[mode] = zoom; mode = m; flat = m === 'flat';
+    document.body.classList.toggle('flat', flat);
+    relayout(false);
+    if (flat && zs.flat == null) { autoFill = true; zs.flat = narrow && H > W ? fillZoom() : 1; }
+    zoom = zs[mode]; fly = null;
+    document.querySelectorAll('#vseg [data-mode]').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === mode); });
+    var nu = document.getElementById('northup');
+    nu.textContent = flat ? 'Centre on 0\u00b0' : 'North up';
+    nu.title = flat ? 'Put the Greenwich meridian in the middle of the map' : 'Turn the globe so north is straight up and the poles sit on the rim';
+    document.getElementById('follow').title = flat ? 'Keep a continent in the middle of the map, sliding the map sideways as the plates move' : 'Keep a continent in the middle of the view as the plates move';
+    shownT = -1; if (curFrame) curFrame.qT = -1;
+    hideTip();
+  } else if (k) relayout(false);
+  if (flat) { zoom = clamp(zoom, 1, zmax()); if (follow) stepFollow(); }
+  updateHash(); scheduleDraw();
+}
+document.querySelectorAll('#vseg [data-mode]').forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
+document.getElementById('projsel').addEventListener('change', function (e) {
+  projExplicit = true;
+  try { localStorage.setItem('tp-view', JSON.stringify({ proj: e.target.value, pv: 4 })); } catch (er) {}
+  setMode(null, e.target.value);
+});
 
 var PAL = {
   ocean0: '#123050', ocean1: '#050e1d', crust: '#5a5848', land: '#8c8566', coast: 'rgba(235,228,200,.16)',
@@ -456,7 +669,8 @@ function scheduleDraw() { if (!drawPending) { drawPending = true; requestAnimati
 var lastFrame = 0;
 function frame(t) {
   drawPending = false;
-  var more = stepFly(t);
+  var more = stepLayout(t);
+  more = stepFly(t) || more;
   if (playing) more = stepPlay(t) || more;
   stepFollow();
   draw();
@@ -468,7 +682,9 @@ function foldable(it) {
   var lim = Math.PI - 0.09 - it.capR;
   return lim > 0 && it.cap[0] * viewV[0] + it.cap[1] * viewV[1] + it.cap[2] * viewV[2] > Math.cos(lim);
 }
-function visibleCap(it) { return it.cap[0] * viewV[0] + it.cap[1] * viewV[1] + it.cap[2] * viewV[2] > -Math.sin(Math.min(Math.PI / 2, it.capR)) - 0.01; }
+function visibleCap(it) { if (flat) return true;
+  return visibleCapG(it); }
+function visibleCapG(it) { return it.cap[0] * viewV[0] + it.cap[1] * viewV[1] + it.cap[2] * viewV[2] > -Math.sin(Math.min(Math.PI / 2, it.capR)) - 0.01; }
 var clipRings = GL ? GlobeGL.ringCollector() : null, clipPath = GL ? d3.geoPath(projection, clipRings) : null;
 function glFillList(L, list, colour, lineColour) {
   var fold = [];
@@ -481,24 +697,105 @@ function glFillList(L, list, colour, lineColour) {
   GL.fillMany(L.set, fold, colour);
   if (lineColour) GL.linesMany(L.set, fold, lineColour);
 }
+var BK = [0, 3, 1, 2];
+function boundStyles() {
+  var r = flat ? FS * FB[pk].xw / 6.28 : R0 * zoom, w = r < 400 ? 1 : 1.4;
+  return { w: w, st: { 1: [PAL.ridge, 2 * w], 2: [PAL.sub, 1.8 * w], 3: [PAL.other, 0.9 * w], 0: [PAL.other, 0.7 * w] } };
+}
+/* boundaries as wide lines on the card: one set per kind of boundary, new corners as the plates move */
+function wideFor(F) {
+  var ok = true;
+  if (!F.wide) {
+    F.wide = {};
+    BK.forEach(function (k) {
+      var secs = F.secs.filter(function (s) { return s.k === k; });
+      if (!secs.length) return;
+      var set = GL.wideSet(secs.map(function (s) { return Float32Array.from(s.cur); }));
+      if (!set) ok = false;
+      var total = 0; secs.forEach(function (s) { total += s.cur.length / 3 + 1; });
+      F.wide[k] = { set: set, secs: secs, pts: new Float32Array(total * 3 + 3) };
+    });
+    F.wideOK = ok;
+  }
+  if (!F.wideOK) return;
+  BK.forEach(function (k) {
+    var Wd = F.wide[k]; if (!Wd) return;
+    var at = 0;
+    Wd.secs.forEach(function (s) { var c = s.cur, n = c.length, o = at * 3; for (var i = 0; i < n; i++) Wd.pts[o + i] = c[i]; at += n / 3 + 1; });
+    GL.move(Wd.set, Wd.pts);
+  });
+}
 function plateFill(it, a) { return 'hsla(' + it.hue.toFixed(0) + ',45%,52%,' + a + ')'; }
+function winEnd(win) {
+  if (!win) return;
+  ctx.restore();
+  if (zoom > 1.001) { ctx.strokeStyle = 'rgba(150,205,255,.16)'; ctx.lineWidth = 1; ctx.strokeRect(win.x0 + 0.5, win.y0 + 0.5, win.x1 - win.x0 - 1, win.y1 - win.y0 - 1); }
+}
 function draw() {
   var t0 = performance.now();
   applyProjection();
   /* without the card, the processor clips every shape: coarser while things move */
-  if (!GL) projection.precision(drag || pinch || scrubDrag || playing || fly ? 2 : 0.4);
+  if (!GL || flat) projection.precision(drag || pinch || scrubDrag || playing || fly ? 2 : 0.4);
   place();
   var r = R0 * zoom, cx = CX, cy = CY, i;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.clearRect(0, 0, W, H);
+  var win = winRect();
+  glCv.style.clipPath = win ? 'inset(' + win.y0.toFixed(1) + 'px ' + (W - win.x1).toFixed(1) + 'px ' + (H - win.y1).toFixed(1) + 'px ' + win.x0.toFixed(1) + 'px)' : '';
+  if (win) { ctx.save(); ctx.beginPath(); ctx.rect(win.x0, win.y0, win.x1 - win.x0, win.y1 - win.y0); ctx.clip(); }
+  var F = curFrame, crustOn = [], coastOn = [];
+  for (i = 0; i < crustL.items.length; i++) if (alive(crustL.items[i], T)) crustOn.push(i);
+  for (i = 0; i < coastL.items.length; i++) if (alive(coastL.items[i], T)) coastOn.push(i);
+  var glf = flat && GLFLAT && (!F || (F.wide && F.wideOK));
+  if (glf) {
+    glf = GL.frameFlat({ kind: KIND[pk], centreLon: -rotation[0], scale: FS, tx: FCX, ty: FTY, latClamp: MERC_LAT, parallel: PARALLEL });
+  }
+  flatOK = glf;
+  var want = !flat || glf;
+  if (want !== glShown) { glShown = want; glCv.style.display = want ? 'block' : 'none'; }
+  if (glf) {
+    GL.ocean(GLC.ocean0, GLC.ocean1, FCX, FCY, 1, FCX, FCY, FW, null);
+    var fi;
+    if (layers.plates && F && F.plates.set) for (fi = 0; fi < F.plates.items.length; fi++) GL.fillMany(F.plates.set, [fi], GlobeGL.rgba(plateFill(F.plates.items[fi], 0.2)));
+    if (layers.grid) { GL.drawLines(gridGL, GLC.grid); GL.drawLines(eqGL, GLC.equator); }
+    if (layers.crust) GL.fillMany(crustL.set, crustOn, GLC.crust);
+    if (layers.coast) { GL.fillMany(coastL.set, coastOn, GLC.land); GL.linesMany(coastL.set, coastOn, GLC.coast); }
+    if (layers.bounds && F && F.wide && F.wideOK) {
+      var fbs = boundStyles();
+      BK.forEach(function (k) { if (F.wide[k]) GL.drawWide(F.wide[k].set, GlobeGL.rgba(fbs.st[k][0]), fbs.st[k][1]); });
+    }
+    path.context(ctx);
+    if (layers.bounds && F) {
+      ctx.save();
+      if (pk !== 'eq') { ctx.beginPath(); flatOutline(); ctx.clip(); }
+      drawBounds(F, true);
+      ctx.restore();
+    }
+    ctx.beginPath(); flatOutline(); ctx.lineWidth = 1; ctx.strokeStyle = PAL.rim; ctx.stroke();
+    winEnd(win);
+    lastDrawMs = performance.now() - t0;
+    return;
+  }
+  if (flat) {
+    path.context(ctx);
+    var og = ctx.createLinearGradient(0, FTop, 0, FTop + FH);
+    og.addColorStop(0, PAL.ocean0); og.addColorStop(1, PAL.ocean1);
+    ctx.beginPath(); flatOutline(); ctx.fillStyle = og; ctx.fill();
+    ctx.save();
+    if (pk !== 'eq') { ctx.beginPath(); flatOutline(); ctx.clip(); }
+    layers2D(F, crustOn, coastOn);
+    if (layers.bounds && F) drawBounds(F, false);
+    ctx.restore();
+    ctx.beginPath(); flatOutline(); ctx.lineWidth = 1; ctx.strokeStyle = PAL.rim; ctx.stroke();
+    winEnd(win);
+    lastDrawMs = performance.now() - t0;
+    return;
+  }
   var ag = ctx.createRadialGradient(cx, cy, r * 0.985, cx, cy, r * 1.17);
   ag.addColorStop(0, 'rgba(112,176,255,.26)'); ag.addColorStop(0.35, 'rgba(90,150,235,.09)'); ag.addColorStop(1, 'rgba(70,130,220,0)');
   ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(cx, cy, r * 1.17, 0, 2 * Math.PI); ctx.arc(cx, cy, r * 0.985, 0, 2 * Math.PI, true); ctx.fill();
   var gr = Math.min(r * 1.05, Math.hypot(W, H) * 0.7);
-  var F = curFrame, crustOn = [], coastOn = [];
-  for (i = 0; i < crustL.items.length; i++) if (alive(crustL.items[i], T)) crustOn.push(i);
-  for (i = 0; i < coastL.items.length; i++) if (alive(coastL.items[i], T)) coastOn.push(i);
-
+  var wide = false;
   if (GL) {
     GL.frame(FX, FY, cx, cy, r, viewV);
     GL.ocean(GLC.ocean0, GLC.ocean1, cx - gr * 0.28, cy - gr * 0.32, gr * 0.06, cx, cy, gr, null);
@@ -506,22 +803,30 @@ function draw() {
     if (layers.grid) { GL.drawLines(gridGL, GLC.grid); GL.drawLines(eqGL, GLC.equator); }
     if (layers.crust) glFillList(crustL, crustOn, GLC.crust);
     if (layers.coast) glFillList(coastL, coastOn, GLC.land, GLC.coast);
+    if (layers.bounds && F && F.wide && F.wideOK) {
+      var bs = boundStyles();
+      BK.forEach(function (k) { if (F.wide[k]) GL.drawWide(F.wide[k].set, GlobeGL.rgba(bs.st[k][0]), bs.st[k][1]); });
+      wide = true;
+    }
   } else {
     path.context(ctx);
     ctx.beginPath(); path({ type: 'Sphere' });
-    var og = ctx.createRadialGradient(cx - gr * 0.28, cy - gr * 0.32, gr * 0.06, cx, cy, gr);
-    og.addColorStop(0, PAL.ocean0); og.addColorStop(1, PAL.ocean1); ctx.fillStyle = og; ctx.fill();
-    if (layers.plates && F) F.plates.items.forEach(function (it) { ctx.beginPath(); path(polyOf(F.plates, it)); ctx.fillStyle = plateFill(it, 0.2); ctx.fill(); });
-    if (layers.grid) { ctx.beginPath(); path(graticule); ctx.strokeStyle = PAL.grid; ctx.lineWidth = 0.7; ctx.stroke(); ctx.beginPath(); path(equator); ctx.strokeStyle = PAL.equator; ctx.stroke(); }
-    if (layers.crust) { ctx.beginPath(); crustOn.forEach(function (k) { path(polyOf(crustL, crustL.items[k])); }); ctx.fillStyle = PAL.crust; ctx.fill('nonzero'); }
-    if (layers.coast) {
-      ctx.beginPath(); coastOn.forEach(function (k) { path(polyOf(coastL, coastL.items[k])); });
-      ctx.fillStyle = PAL.land; ctx.fill('nonzero'); ctx.strokeStyle = PAL.coast; ctx.lineWidth = 0.6; ctx.stroke();
-    }
+    var og2 = ctx.createRadialGradient(cx - gr * 0.28, cy - gr * 0.32, gr * 0.06, cx, cy, gr);
+    og2.addColorStop(0, PAL.ocean0); og2.addColorStop(1, PAL.ocean1); ctx.fillStyle = og2; ctx.fill();
+    layers2D(F, crustOn, coastOn);
   }
-  if (layers.bounds && F) drawBounds(F);
+  if (layers.bounds && F) drawBounds(F, wide);
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.lineWidth = 1; ctx.strokeStyle = PAL.rim; ctx.stroke();
   lastDrawMs = performance.now() - t0;
+}
+function layers2D(F, crustOn, coastOn) {
+  if (layers.plates && F) F.plates.items.forEach(function (it) { ctx.beginPath(); path(polyOf(F.plates, it)); ctx.fillStyle = plateFill(it, 0.2); ctx.fill(); });
+  if (layers.grid) { ctx.beginPath(); path(graticule); ctx.strokeStyle = PAL.grid; ctx.lineWidth = 0.7; ctx.stroke(); ctx.beginPath(); path(equator); ctx.strokeStyle = PAL.equator; ctx.stroke(); }
+  if (layers.crust) { ctx.beginPath(); crustOn.forEach(function (k) { path(polyOf(crustL, crustL.items[k])); }); ctx.fillStyle = PAL.crust; ctx.fill('nonzero'); }
+  if (layers.coast) {
+    ctx.beginPath(); coastOn.forEach(function (k) { path(polyOf(coastL, coastL.items[k])); });
+    ctx.fillStyle = PAL.land; ctx.fill('nonzero'); ctx.strokeStyle = PAL.coast; ctx.lineWidth = 0.6; ctx.stroke();
+  }
 }
 /* an item at the time shown, as GeoJSON for d3 (the 2D path and hit tests) */
 function polyOf(L, it) {
@@ -531,25 +836,54 @@ function polyOf(L, it) {
     return out;
   }) };
 }
-/* boundaries on the 2D canvas, in screen space: lines cut where they pass behind the globe */
-function drawBounds(F) {
-  var r = R0 * zoom, w = r < 400 ? 1 : 1.4;
-  var styles = { 1: [PAL.ridge, 2 * w], 2: [PAL.sub, 1.8 * w], 3: [PAL.other, 0.9 * w], 0: [PAL.other, 0.7 * w] };
+/* a boundary section as screen polylines (flat arrays of x, y). On the globe, cut where it passes behind the limb;
+   on a flat map, cut where it crosses the seam (the meridian opposite the centre), running on to the map's edge
+   on each side so no gap is left. */
+function scrGlobe(s) {
+  var c = s.cur, n = c.length / 3, out = [], cur = null;
+  for (var i = 0; i < n; i++) {
+    var x = c[i * 3], y = c[i * 3 + 1], z = c[i * 3 + 2];
+    if (x * viewV[0] + y * viewV[1] + z * viewV[2] <= 0) { cur = null; continue; }
+    if (!cur) { cur = []; out.push(cur); }
+    cur.push(FX[0] * x + FX[1] * y + FX[2] * z + CX, FY[0] * x + FY[1] * y + FY[2] * z + CY);
+  }
+  return out;
+}
+function scrFlat(s) {
+  var c = s.cur, n = c.length / 3, out = [], cur = null, cl = wrap180(-rotation[0]), merc = pk === 'merc', pr = 0, pl = 0;
+  function put(lon, lat) { var q = projection([lon, lat]); if (q && isFinite(q[0]) && isFinite(q[1])) cur.push(q[0], q[1]); }
+  for (var i = 0; i < n; i++) {
+    var ll = llOf(c[i * 3], c[i * 3 + 1], c[i * 3 + 2]), lat = merc ? clamp(ll[1], -MERC_LAT, MERC_LAT) : ll[1], rel = wrap180(ll[0] - cl);
+    if (cur && Math.abs(rel - pr) > 180) {
+      var east = pr > 0, rr = east ? rel + 360 : rel - 360, f = ((east ? 180 : -180) - pr) / (rr - pr), ls = pl + (lat - pl) * f;
+      put(cl + (east ? 179.9999 : -179.9999), ls);
+      cur = []; out.push(cur);
+      put(cl + (east ? -179.9999 : 179.9999), ls);
+    }
+    if (!cur) { cur = []; out.push(cur); }
+    put(cl + rel, lat);
+    pr = rel; pl = lat;
+  }
+  return out;
+}
+/* boundaries on the 2D canvas, in screen space. With wide lines already drawn by the card, only the teeth are */
+function drawBounds(F, wide) {
+  var bs = boundStyles(), w = bs.w, styles = bs.st;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  [0, 3, 1, 2].forEach(function (k) {
+  BK.forEach(function (k) {
+    if (wide && k !== 2) return;
     ctx.beginPath();
     var teeth = [];
     F.secs.forEach(function (s) {
       if (s.k !== k) return;
-      var c = s.cur, n = c.length / 3, pen = false, px = 0, py = 0, run = 0;
-      for (var i = 0; i < n; i++) {
-        var x = c[i * 3], y = c[i * 3 + 1], z = c[i * 3 + 2];
-        var vis = x * viewV[0] + y * viewV[1] + z * viewV[2] > 0;
-        if (!vis) { pen = false; continue; }
-        var sx = FX[0] * x + FX[1] * y + FX[2] * z + CX, sy = FY[0] * x + FY[1] * y + FY[2] * z + CY;
-        if (!pen) { ctx.moveTo(sx, sy); pen = true; }
-        else {
-          ctx.lineTo(sx, sy);
+      var lines = flat ? scrFlat(s) : scrGlobe(s);
+      for (var li = 0; li < lines.length; li++) {
+        var ln = lines[li], run = 0;
+        if (ln.length < 4) continue;
+        if (!wide) ctx.moveTo(ln[0], ln[1]);
+        for (var i = 2; i < ln.length; i += 2) {
+          var sx = ln[i], sy = ln[i + 1], px = ln[i - 2], py = ln[i - 1];
+          if (!wide) ctx.lineTo(sx, sy);
           if (k === 2 && s.o) {
             var dx = sx - px, dy = sy - py, L = Math.hypot(dx, dy);
             run += L;
@@ -557,21 +891,20 @@ function drawBounds(F) {
             while (run >= gap && L > 0) { run -= gap; var f = 1 - run / L; teeth.push([px + dx * f, py + dy * f, dx / L, dy / L, s.o]); }
           }
         }
-        px = sx; py = sy;
       }
     });
-    ctx.strokeStyle = styles[k][0]; ctx.lineWidth = styles[k][1]; ctx.stroke();
+    if (!wide) { ctx.strokeStyle = styles[k][0]; ctx.lineWidth = styles[k][1]; ctx.stroke(); }
     if (teeth.length) {
       ctx.beginPath();
       var a = 3.6 * w, h = 5.5 * w;
-      teeth.forEach(function (tt) {
+      [0].forEach(function (ox) { teeth.forEach(function (tt) {
         /* the overriding plate is on the left of the line as drawn ("Left") or its right; screen y runs down */
         var nx = tt[3] * tt[4], ny = -tt[2] * tt[4];
-        ctx.moveTo(tt[0] - tt[2] * a, tt[1] - tt[3] * a);
-        ctx.lineTo(tt[0] + nx * h, tt[1] + ny * h);
-        ctx.lineTo(tt[0] + tt[2] * a, tt[1] + tt[3] * a);
+        ctx.moveTo(ox + tt[0] - tt[2] * a, tt[1] - tt[3] * a);
+        ctx.lineTo(ox + tt[0] + nx * h, tt[1] + ny * h);
+        ctx.lineTo(ox + tt[0] + tt[2] * a, tt[1] + tt[3] * a);
         ctx.closePath();
-      });
+      }); });
       ctx.fillStyle = PAL.sub; ctx.fill();
     }
   });
@@ -752,8 +1085,8 @@ document.querySelectorAll('#layers [data-layer]').forEach(function (b) {
 
 /* ------------------------------------------------------------ turning the view */
 var fly = null;
-function flyTo(rot, z) {
-  fly = { a: rotation.slice(), b: rot, za: zoom, zb: z || zoom, t0: performance.now(), d: 900 };
+function flyTo(rot, z, py) {
+  fly = { a: rotation.slice(), b: rot, za: zoom, zb: z || zoom, pa: pany, pb: py, t0: performance.now(), d: 900 };
   if (fly.b[0] - fly.a[0] > 180) fly.b[0] -= 360; else if (fly.a[0] - fly.b[0] > 180) fly.b[0] += 360;
   scheduleDraw();
 }
@@ -762,10 +1095,11 @@ function stepFly(now) {
   var u = clamp((now - fly.t0) / fly.d, 0, 1), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
   rotation = [fly.a[0] + (fly.b[0] - fly.a[0]) * e, fly.a[1] + (fly.b[1] - fly.a[1]) * e];
   zoom = fly.za + (fly.zb - fly.za) * e;
+  if (flat && fly.pb != null) pany = fly.pa + (fly.pb - fly.pa) * e;
   if (u >= 1) { fly = null; updateHash(); return false; }
   return true;
 }
-document.getElementById('northup').addEventListener('click', function () { follow = null; showFollow(); flyTo([rotation[0], 0]); });
+document.getElementById('northup').addEventListener('click', function () { follow = null; showFollow(); if (flat) flyTo([0, 0], null, 0); else flyTo([rotation[0], 0]); });
 
 /* Follow a continent: a point on it today, carried on its plate, is kept in the middle of the view */
 var ANCHORS = [
@@ -795,19 +1129,20 @@ function followLL() {
 function stepFollow() {
   if (!follow || fly || drag) return;
   var ll = followLL();
-  rotation = [-ll[0], -ll[1]];
+  if (flat) rotation[0] = -ll[0]; else rotation = [-ll[0], -ll[1]];
 }
 
 /* ------------------------------------------------------------ pointer */
 var drag = null, pinch = null, pointers = {};
 cv.addEventListener('pointerdown', function (e) {
+  if (flat && !inWin(e.clientX, e.clientY)) return;
   pointers[e.pointerId] = [e.clientX, e.clientY];
   cv.setPointerCapture(e.pointerId);
   var ids = Object.keys(pointers);
   if (ids.length === 2) {
     var a = pointers[ids[0]], b = pointers[ids[1]];
-    pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: zoom }; drag = null;
-  } else { drag = { x: e.clientX, y: e.clientY, rot: rotation.slice() }; fly = null; if (follow) { follow = null; showFollow(); } }
+    pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: zoom, ll: flat ? flatInvert((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) : null }; drag = null;
+  } else { drag = { x: e.clientX, y: e.clientY, rot: rotation.slice(), py: pany, ll: flat ? flatInvert(e.clientX, e.clientY) : null }; fly = null; if (follow) { follow = null; showFollow(); } }
   cv.classList.add('dragging'); hideTip();
 });
 cv.addEventListener('pointermove', function (e) {
@@ -815,7 +1150,14 @@ cv.addEventListener('pointermove', function (e) {
   if (pinch) {
     var ids = Object.keys(pointers); if (ids.length < 2) return;
     var a = pointers[ids[0]], b = pointers[ids[1]];
-    zoom = clamp(pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, 0.8, 10); scheduleDraw(); return;
+    zoom = clamp(pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, zmin(), zmax()); autoFill = false;
+    if (flat && pinch.ll) panTo(pinch.ll, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    updateHash(); scheduleDraw(); return;
+  }
+  if (drag && flat) {
+    if (drag.ll) panTo(drag.ll, e.clientX, e.clientY);
+    else { rotation[0] = drag.rot[0] + (e.clientX - drag.x) * 360 / (FS * FB[pk].xw); pany = drag.py + (e.clientY - drag.y) / FS; }
+    updateHash(); scheduleDraw(); return;
   }
   if (drag) {
     var k = 0.25 / zoom;
@@ -833,7 +1175,12 @@ cv.addEventListener('pointerup', endPointer); cv.addEventListener('pointercancel
 cv.addEventListener('pointerleave', function () { if (!drag) hideTip(); });
 cv.addEventListener('wheel', function (e) {
   e.preventDefault();
-  zoom = clamp(zoom * Math.exp(-e.deltaY * 0.0015), 0.8, 10); updateHash(); scheduleDraw();
+  if (flat && !inWin(e.clientX, e.clientY)) return;
+  var ll0 = flat ? flatInvert(e.clientX, e.clientY) : null;
+  autoFill = false;
+  zoom = clamp(zoom * Math.exp(-e.deltaY * 0.0015), zmin(), zmax());
+  if (ll0) panTo(ll0, e.clientX, e.clientY);
+  updateHash(); scheduleDraw();
 }, { passive: false });
 
 /* what lies under the pointer: the plate, how fast it moves, and the piece of crust */
@@ -849,8 +1196,8 @@ function speedAt(pid, ll, t) {
   return 6371 * Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1));
 }
 function hover(x, y) {
-  var ll = projection.invert([x, y]);
-  if (!ll || Math.hypot(x - CX, y - CY) > R0 * zoom) { hideTip(); return; }
+  var ll = flat ? flatInvert(x, y) : projection.invert([x, y]);
+  if (!ll || (!flat && Math.hypot(x - CX, y - CY) > R0 * zoom)) { hideTip(); return; }
   var out = [], F = curFrame;
   if (F) for (var i = 0; i < F.plates.items.length; i++) {
     var it = F.plates.items[i];
@@ -886,23 +1233,33 @@ var hashTimer = 0;
 function updateHash() {
   clearTimeout(hashTimer);
   hashTimer = setTimeout(function () {
-    history.replaceState(null, '', '#t=' + Math.round(T) + '&v=' + rotation.map(function (x) { return x.toFixed(1); }).join(',') + '&z=' + zoom.toFixed(2));
+    history.replaceState(null, '', '#t=' + Math.round(T) + '&v=' + (flat ? [rotation[0], pany] : rotation).map(function (x) { return x.toFixed(1); }).join(',') + '&z=' + zoom.toFixed(2) + (flat ? '&m=f&p=' + pk : ''));
   }, 300);
 }
+var startFlat = false;
 (function readHash() {
   var h = {}; location.hash.slice(1).split('&').forEach(function (kv) { var p = kv.split('='); if (p[1]) h[p[0]] = decodeURIComponent(p[1]); });
   if (h.t != null && !isNaN(+h.t)) T = clamp(+h.t, 0, T_MAX);
-  if (h.v) { var v = h.v.split(',').map(Number); if (v.length === 2 && !isNaN(v[0])) rotation = v; }
-  if (h.z && !isNaN(+h.z)) zoom = clamp(+h.z, 0.8, 10);
+  var fm = h.m === 'f';
+  if (FB[h.p]) { pk = h.p; projExplicit = true; }
+  if (h.v) { var v = h.v.split(',').map(Number); if (v.length === 2 && !isNaN(v[0]) && !isNaN(v[1])) { if (fm) { rotation[0] = v[0]; pany = v[1]; } else rotation = v; } }
+  if (h.z && !isNaN(+h.z)) { zoom = clamp(+h.z, fm ? 1 : 0.8, fm ? 14 : 10); if (fm) autoFill = false; }
+  if (fm) { zs.flat = zoom; zoom = zs.globe; startFlat = true; }
 })();
 
 window.addEventListener('resize', resize);
 resize(); tickUI();
+document.getElementById('projsel').value = pk; document.body.classList.toggle('merc', pk === 'merc');
+if (startFlat) setMode('flat');
 loadChunk(chunkOf(nearestFrame(T)));
 
 window.TP = {
   setT: setT, t: function () { return T; }, play: startPlay, stop: stopPlay,
-  setView: function (lon, lat, z) { fly = null; rotation = [-lon, -lat]; if (z) zoom = z; scheduleDraw(); },
+  setView: function (lon, lat, z) { fly = null; if (flat) { rotation[0] = -lon; pany = panyFor(lat); if (z) zoom = clamp(z, 1, zmax()); } else { rotation = [-lon, -lat]; if (z) zoom = z; } scheduleDraw(); },
+  mode: function () { return mode; }, setMode: setMode, proj: function () { return pk; }, fold: setFold, centreLat: centreLat, win: function () { applyProjection(); return winRect(); },
+  view: function () { return { mode: mode, proj: pk, zoom: zoom, rotation: rotation.slice(), pany: pany, scale: FS, fcx: FCX, fcy: FCY, fw: FW, fh: FH, ftop: FTop, cx: CX, cy: CY, r0: R0, narrow: narrow }; },
+  panyFor: panyFor, folded: function () { return [FOLD.layers, FOLD.now]; }, wide: function () { return !!(curFrame && curFrame.wideOK); },
+  at: function (x, y) { return flat ? flatInvert(x, y) : projection.invert([x, y]); },
   rotation: function () { return rotation.slice(); }, follow: function (n) { var el = document.getElementById('follow'); el.value = n || ''; el.dispatchEvent(new Event('change')); },
   drawMs: function () { draw(); return lastDrawMs; },
   renderer: function () { return GL ? GL.renderer() : '2d'; },
