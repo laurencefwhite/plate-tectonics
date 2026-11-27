@@ -4,8 +4,14 @@
 <!--
   Plate Tectonics
   Copyright 2026 Laurence F. White. All rights reserved.
+  Ocean floor age grids: Muller et al. (2022), Solid Earth 13, 1127, data CC BY 4.0 (doi:10.5281/zenodo.10910449), the grids
+  for the Merdith et al. (2021) model in its palaeomagnetic frame, reduced to 720 x 360 images every 5 Ma.
+  Shorelines: Kocsis and Scotese (2021), "Mapping paleocoastlines and continental flooding during the Phanerozoic",
+  Earth-Science Reviews 213, 103463, data CC BY 4.0 (doi:10.5281/zenodo.7994000), simplified and placed on this globe's plates.
   Plate model: Merdith et al. (2021), "Extending full-plate tectonic models into deep time", Earth-Science Reviews
-  214, 103477, data CC BY 4.0 (doi:10.5281/zenodo.10346399). Time scale from the ICS chart via Macrostrat
+  214, 103477, data CC BY 4.0 (doi:10.5281/zenodo.10346399), for 1000 Ma to today; Cao et al. (2024), "Earth's
+  tectonic and plate boundary evolution over 1.8 billion years", Geoscience Frontiers 15(6), 101922, data CC BY 4.0
+  (doi:10.5281/zenodo.13628813), for 1800 to 1000 Ma. Time scale from the ICS chart via Macrostrat
   (CC BY 4.0). d3 (ISC) and topojson-client (BSD).
 -->
 <meta charset="utf-8">
@@ -13,7 +19,7 @@
 <title>Plate Tectonics</title>
 <meta name="author" content="Laurence F. White">
 <meta name="copyright" content="Copyright 2026 Laurence F. White">
-<meta name="description" content="A globe of the moving plates over the last billion years: drag the time scale and watch the continents gather and part.">
+<meta name="description" content="A globe of the moving plates over the last 1.8 billion years: drag the time scale and watch the continents gather and part.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Spectral:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
@@ -70,9 +76,25 @@ body.fold-layers #tab-layers,body.fold-now #tab-now{display:flex}
 #layers h3{padding-right:26px}
 #layers h3{margin:0 0 8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);font-weight:500}
 #layers .chips{display:flex;flex-wrap:wrap;gap:6px}
+#shorekey{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--ink-dim)}
+#shorekey[hidden],#shorekey p[hidden]{display:none}
+#shorekey span{display:flex;align-items:center;gap:8px}
+#shorekey svg{flex:none}
+#shorekey p{margin:4px 0 0;line-height:1.4}
+#agekey{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font-size:11.5px;color:var(--ink-dim)}
+#agekey[hidden]{display:none}
+#agekey p[hidden]{display:none}
+#agekey b{font-weight:500;color:var(--ink)}
+#agekey p{margin:6px 0 0;line-height:1.4}
+#agebar{height:9px;border-radius:2px;margin-top:6px}
+#agetick{position:relative;height:13px;margin-top:2px;font-size:10px}
+#agetick span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+#agetick span:first-child{transform:none}
+#agetick span[style*="right"]{transform:none}
 #key{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--ink-dim)}
 #key span{display:flex;align-items:center;gap:8px}
 #key svg{flex:none}
+#key span[hidden]{display:none}
 
 #now{right:16px;top:16px;width:340px;padding:14px 16px}
 #now .when{padding-right:26px}
@@ -90,9 +112,10 @@ body.fold-layers #tab-layers,body.fold-now #tab-now{display:flex}
 
 #clock{left:16px;right:16px;bottom:16px;height:var(--clock-h);display:flex;align-items:stretch;gap:14px;padding:12px 16px}
 #clock .left{flex:none;width:96px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}
-#play{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);cursor:pointer;display:flex;align-items:center;justify-content:center}
-#play:hover{background:rgba(255,255,255,.14)}
-#play svg{width:16px;height:16px;fill:var(--ink)}
+#clock .plays{display:flex;gap:8px}
+#play,#playback{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);cursor:pointer;display:flex;align-items:center;justify-content:center}
+#play:hover,#playback:hover{background:rgba(255,255,255,.14)}
+#play svg,#playback svg{width:16px;height:16px;fill:var(--ink)}
 #scrub{flex:1;position:relative;min-width:0}
 #scrub canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:none}
 select.chip{appearance:none;-webkit-appearance:none;padding-right:20px;background-image:linear-gradient(45deg,transparent 50%,#9aa8c0 50%),linear-gradient(135deg,#9aa8c0 50%,transparent 50%);background-position:calc(100% - 10px) 50%,calc(100% - 6px) 50%;background-size:4px 4px;background-repeat:no-repeat}
@@ -138,7 +161,7 @@ body.flat #globe{cursor:grab}
   <canvas id="gl" class="layer"></canvas>
   <canvas id="globe" class="layer"></canvas>
 </div>
-<div id="brand"><h1>Plate Tectonics</h1><a class="shelf" href="https://laurencefwhite.github.io/globe-shelf/" title="All the globes">&lsaquo; The Globe Shelf</a><p>The plates of the last billion years</p></div>
+<div id="brand"><h1>Plate Tectonics</h1><a class="shelf" href="https://laurencefwhite.github.io/globe-shelf/" title="All the globes">&lsaquo; The Globe Shelf</a><p>The plates of the last 1.8 billion years</p></div>
 <div id="layers" class="panel">
   <button class="fold" data-fold="layers" title="Put the layers panel away" aria-label="Put the layers panel away">&lsaquo;</button>
   <h3>Show</h3>
@@ -148,6 +171,23 @@ body.flat #globe{cursor:grab}
     <button class="chip on" data-layer="crust">Continental crust</button>
     <button class="chip on" data-layer="coast">Today's coasts</button>
     <button class="chip on" data-layer="grid">Latitude and longitude</button>
+    <button class="chip" data-layer="age" id="chip-age">Ocean floor age</button>
+    <button class="chip" data-layer="shore" id="chip-shore">Seas and shores</button>
+    <button class="chip" data-layer="places">Places, carried back</button>
+  </div>
+  <div id="shorekey" hidden>
+    <span><svg width="26" height="10"><rect x="1" y="1" width="24" height="8" rx="2" fill="#86a35e"/></svg>Land above sea level</span>
+    <span><svg width="26" height="10"><rect x="1" y="1" width="24" height="8" rx="2" fill="#3d8aa0"/></svg>Flooded continent: shallow sea over the shelf</span>
+    <p id="shorestep"></p>
+    <p>Shorelines after Kocsis and Scotese (2021): the coastline of each map, adjusted to the sea's greatest reach in the stage, and the shelf to the 1,400 m depth line. Placed with this globe's plate model, so they will not match the original maps exactly, and a join between plates can open or overlap. Maps every 5 to 10 million years; the layer stops at 540 Ma.</p>
+    <p id="shorenone" hidden>No shorelines before 540 Ma.</p>
+  </div>
+  <div id="agekey" hidden>
+    <b>Age of the ocean floor, millions of years</b>
+    <div id="agebar"></div>
+    <div id="agetick"><span style="left:0%">0</span><span style="left:20%">100</span><span style="left:40%">200</span><span style="left:60%">300</span><span style="left:80%">400</span><span style="right:0">500+</span></div>
+    <p>No ocean floor older than about 180 to 200 million years survives today, bar small remnants. Floor shown older than that, in paler blue, is the model's reconstruction of floor since destroyed.</p>
+    <p id="agenone" hidden>The ocean floor ages are modelled back to 1,000 Ma only.</p>
   </div>
   <div id="key">
     <span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#ff8a5c" stroke-width="2.2"/></svg>Spreading ridge or rift</span>
@@ -155,6 +195,7 @@ body.flat #globe{cursor:grab}
     <span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#c8d3e3" stroke-width="1.2"/></svg>Transform or other boundary</span>
     <span><svg width="26" height="10"><rect x="1" y="1" width="24" height="8" rx="2" fill="#5a5848"/></svg>Continental crust</span>
     <span><svg width="26" height="10"><rect x="1" y="1" width="24" height="8" rx="2" fill="#8c8566"/></svg>Land that is above the sea today</span>
+    <span id="keyplaces" hidden><svg width="26" height="10"><circle cx="13" cy="5" r="3.5" fill="#ffd36b" stroke="#1a1408" stroke-width="1"/></svg>A place today, on its plate, with its latitude then. Longitude is not constrained.</span>
   </div>
 </div>
 <div id="now" class="panel">
@@ -165,7 +206,10 @@ body.flat #globe{cursor:grab}
 </div>
 <div id="clock" class="panel">
   <div class="left">
-    <button id="play" aria-label="Play"><svg viewBox="0 0 16 16"><path id="playicon" d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="plays">
+      <button id="playback" aria-label="Play backwards" title="Play backwards, into the past"><svg viewBox="0 0 16 16"><path id="playbackicon" d="M12 2.5v11l-9-5.5z"/></svg></button>
+      <button id="play" aria-label="Play" title="Play towards today"><svg viewBox="0 0 16 16"><path id="playicon" d="M4 2.5v11l9-5.5z"/></svg></button>
+    </div>
     <select id="speed" class="chip" aria-label="Speed">
       <option value="2">2 Myr a second</option>
       <option value="10" selected>10 Myr a second</option>
@@ -188,7 +232,7 @@ body.flat #globe{cursor:grab}
   <button id="northup" class="chip" title="Turn the globe so north is straight up and the poles sit on the rim">North up</button>
 </div>
 <div id="tip"></div>
-<div id="credit">© 2026 Laurence F. White · Plates: Merdith et al. 2021 (CC BY 4.0) · Time scale: ICS via Macrostrat</div>
+<div id="credit">© 2026 Laurence F. White · Plates: Merdith et al. 2021 and Cao et al. 2024 · Ocean floor age: Müller et al. 2022 · Shorelines: Kocsis and Scotese 2021 (all CC BY 4.0) · Time scale: ICS via Macrostrat</div>
 
 <script src="lib/globe-libs.js"></script>
 <script src="lib/globe-gl.js"></script>
@@ -199,7 +243,7 @@ body.flat #globe{cursor:grab}
 <script>
 (function () {
 'use strict';
-var DEG = Math.PI / 180, T_MAX = 1000, FRAME = 2, CHUNK = 50, NCHUNK = T_MAX / CHUNK;
+var DEG = Math.PI / 180, T_MAX = 1800, T_JOIN = 1000, FRAME = 2, CHUNK = 50, NCHUNK = T_MAX / CHUNK;
 var TS = window.TP_TIME, META = window.TP_META || { names: { plates: {}, crust: {} }, events: [] };
 
 function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
@@ -218,13 +262,16 @@ function int16(b64) {
    that move as one share a sequence */
 var ROT = window.TP_ROT, RT = int16(ROT.t), RQ = int16(ROT.q), SLOT = {};
 ROT.ids.forEach(function (p, i) { SLOT[p] = ROT.index[ROT.seq[i]]; });
-function quatAt(pid, t, out) {
+/* the sequences hold two keyframes at the join (T_JOIN): the Merdith model's below it, the Cao model's above. after says which
+   side a time at the join itself is read from */
+function quatAt(pid, t, out, after) {
   var s = SLOT[pid];
   if (!s) { out[0] = 1; out[1] = out[2] = out[3] = 0; return out; }
   t = clamp(t, 0, T_MAX);
   var lo = s[0], hi = s[0] + s[1] - 1;
   if (hi === lo) { for (var c0 = 0; c0 < 4; c0++) out[c0] = RQ[lo * 4 + c0] / 32767; return out; }
-  while (hi - lo > 1) { var m = (lo + hi) >> 1; if (RT[m] <= t) lo = m; else hi = m; }
+  if (after) { while (hi - lo > 1) { var m = (lo + hi) >> 1; if (RT[m] <= t) lo = m; else hi = m; } }
+  else { while (hi - lo > 1) { var m2 = (lo + hi) >> 1; if (RT[m2] < t) lo = m2; else hi = m2; } }
   var u = clamp((t - RT[lo]) / ((RT[hi] - RT[lo]) || 1), 0, 1), a = lo * 4, b = hi * 4, l = 0;
   for (var c = 0; c < 4; c++) { out[c] = RQ[a + c] * (1 - u) + RQ[b + c] * u; l += out[c] * out[c]; }
   l = Math.sqrt(l) || 1;
@@ -389,17 +436,18 @@ function hueOf(pid) {
 
 /* ------------------------------------------------------------ the time shown */
 var T = 200, shownT = -1;
-function nearestFrame(t) { return clamp(Math.round(t / FRAME) * FRAME, 0, T_MAX); }
+function nearestFrame(t) { var f = clamp(Math.round(t / FRAME) * FRAME, 0, T_MAX); return t > T_JOIN && f <= T_JOIN ? T_JOIN + FRAME : f; }
 
 var q0 = [1, 0, 0, 0], q1 = [1, 0, 0, 0], qd = [1, 0, 0, 0];
 function placeLayer(L, t, tFrom) {
+  var af = t > T_JOIN;
   for (var i = 0; i < L.items.length; i++) {
     var it = L.items[i];
-    quatAt(it.pid, t, q0);
+    quatAt(it.pid, t, q0, af);
     var q = q0;
-    if (tFrom != null) { quatAt(it.pid, tFrom, q1); q = qmul(q0, qconj(q1), qd); }
+    if (tFrom != null) { quatAt(it.pid, tFrom, q1, af); q = qmul(q0, qconj(q1), qd); }
     it.q = q.slice();
-    it.cap = rotV(tFrom != null ? qmul(quatAt(it.pid, t, [0, 0, 0, 0]), qconj(quatAt(it.pid, tFrom, [0, 0, 0, 0])), [0, 0, 0, 0]) : q, it.cap0);
+    it.cap = rotV(tFrom != null ? qmul(quatAt(it.pid, t, [0, 0, 0, 0], af), qconj(quatAt(it.pid, tFrom, [0, 0, 0, 0], af)), [0, 0, 0, 0]) : q, it.cap0);
     for (var r = 0; r < it.rings.length; r++) rotInto(q, L.base, L.cur, it.rings[r].from, it.rings[r].n);
   }
   if (GL) { if (!L.set) L.set = GL.set(glItems(L)); else GL.move(L.set, L.cur); }
@@ -407,7 +455,7 @@ function placeLayer(L, t, tFrom) {
 function placeSecs(F, t) {
   for (var i = 0; i < F.secs.length; i++) {
     var s = F.secs[i];
-    quatAt(s.pid, t, q0); quatAt(s.pid, F.t, q1);
+    quatAt(s.pid, t, q0, t > T_JOIN); quatAt(s.pid, F.t, q1, t > T_JOIN);
     rotInto(qmul(q0, qconj(q1), qd), s.base, s.cur, 0, s.base.length / 3);
   }
 }
@@ -429,9 +477,136 @@ var GL = (window.GlobeGL && !/[?&]gl=0\b/.test(location.search)) ? GlobeGL.creat
 if (GL) glCv.addEventListener('webglcontextlost', function (e) {
   e.preventDefault(); GL = null;
   [coastL, crustL].forEach(function (L) { L.set = null; });
+  Object.keys(shoreCache).forEach(function (k) { shoreCache[k].m.set = null; shoreCache[k].l.set = null; });
   Object.keys(frames).forEach(function (k) { frames[k].plates.set = null; frames[k].wide = null; });
   scheduleDraw();
 });
+/* ------------------------------------------------------------ ocean floor age */
+/* Muller et al. (2022) age grids for this model (build_age.py), 720 x 360, every 5 Ma from 0 to 1000 Ma, in files of 50 Ma:
+   R is the age over 0 to AGE_MAX Ma, G is 255 over oceanic crust. Drawn by the card in place of the ocean's colour. */
+var AGE_MAX = 500, AGE_STEP = 5, AGE_TOP = 1000, AGE_OLD = 200;
+var AGE_STOPS = [[0, '#fff27a'], [20, '#ffc24a'], [50, '#f2863a'], [90, '#d8505a'], [140, '#a03c98'], [199, '#3f4fa8'], [210, '#7f93d0'], [500, '#a9bbe0']];
+function agePal(a) {
+  var i = 0;
+  while (i < AGE_STOPS.length - 2 && a > AGE_STOPS[i + 1][0]) i++;
+  var a0 = AGE_STOPS[i], a1 = AGE_STOPS[i + 1], u = clamp((a - a0[0]) / (a1[0] - a0[0]), 0, 1), c0 = d3.rgb(a0[1]), c1 = d3.rgb(a1[1]);
+  return [c0.r + (c1.r - c0.r) * u, c0.g + (c1.g - c0.g) * u, c0.b + (c1.b - c0.b) * u];
+}
+var ageImgs = {}, ageLoad = {}, ageShown = -1;
+(function () {
+  var bar = document.getElementById('agebar'), st = [];
+  for (var k = 0; k <= 50; k++) { var c = agePal(k / 50 * AGE_MAX); st.push('rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ') ' + (k * 2) + '%'); }
+  bar.style.background = 'linear-gradient(90deg,' + st.join(',') + ')';
+})();
+function ageChunkOf(t) { return Math.floor(t / CHUNK); }
+function loadAge(c) {
+  if (c < 0 || c > ageChunkOf(AGE_TOP) || ageLoad[c]) return;
+  ageLoad[c] = true;
+  var sc = document.createElement('script');
+  sc.src = 'data/age/a' + (c < 10 ? '0' : '') + c + '.js';
+  sc.onload = function () {
+    var o = (window.TP_AGE || {})[c] || {};
+    Object.keys(o).forEach(function (t) { var im = new Image(); im.onload = function () { ageImgs[t] = im; scheduleDraw(); }; im.src = o[t]; });
+  };
+  document.head.appendChild(sc);
+}
+function ageTime(t) { return t > AGE_TOP + 1e-6 ? null : clamp(Math.round(t / AGE_STEP) * AGE_STEP, 0, AGE_TOP); }
+function showAgeKey() {
+  document.getElementById('agekey').hidden = !layers.age;
+  document.getElementById('agenone').hidden = !(layers.age && T > AGE_TOP);
+}
+/* called at the start of a draw: puts the image for the time shown on the card, loading ahead */
+function prepAge() {
+  if (!GL || !GL.ageImage) return false;
+  if (!layers.age) { GL.ageShow(false); return false; }
+  var ta = ageTime(T);
+  var agenone = document.getElementById('agenone');
+  if (agenone.hidden !== (ta != null)) agenone.hidden = ta != null;
+  if (ta == null) { GL.ageShow(false); return false; }
+  loadAge(ageChunkOf(ta)); loadAge(ageChunkOf(clamp(ta - AGE_STEP * 2, 0, AGE_TOP))); loadAge(ageChunkOf(clamp(ta + CHUNK / 2, 0, AGE_TOP)));
+  if (ageShown !== ta) {
+    var im = ageImgs[String(ta)];
+    if (!im) { if (ageShown < 0) { GL.ageShow(false); return false; } }
+    else { GL.ageImage(im); ageShown = ta; }
+  }
+  GL.ageShow(true);
+  return true;
+}
+if (GL && GL.agePalette) {
+  var apb = new Uint8Array(256 * 4);
+  for (var ai = 0; ai < 256; ai++) { var ac = agePal(ai / 255 * AGE_MAX); apb[ai * 4] = ac[0]; apb[ai * 4 + 1] = ac[1]; apb[ai * 4 + 2] = ac[2]; apb[ai * 4 + 3] = 255; }
+  GL.agePalette(apb);
+} else document.getElementById('chip-age').hidden = true;
+
+/* ------------------------------------------------------------ seas and shores */
+/* Kocsis and Scotese (2021) shorelines for the PALEOMAP maps (build_shore.py), in files of 50 Ma. Each map's land (CS) and
+   flooded continent (CM) is carried back to today's places with PALEOMAP's own rotations and cut by this model's plates, so the
+   pieces turn with the plates like the crust. The maps are not evenly spaced: the one nearest the time shown is used. */
+var SHORE_STEPS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 65, 70, 80, 85, 90, 95, 105, 120, 125, 130, 135, 140, 150, 155, 160, 165, 170, 180, 185, 195, 200, 205, 220, 230, 240, 245, 250, 255, 260, 265, 270, 275, 285, 295, 300, 305, 310, 320, 325, 340, 355, 365, 375, 385, 390, 400, 410, 415, 420, 425, 430, 435, 440, 445, 450, 455, 465, 470, 475, 480, 485, 490, 495, 500, 505, 510, 515, 525, 535];
+var SHORE_TOP = 540, SHORE_CHUNK = 50;
+var shoreLoad = {}, shoreCache = {}, shoreCur = null;
+function shoreNear(t) {
+  if (t > SHORE_TOP) return null;
+  var best = 0;
+  for (var i = 1; i < SHORE_STEPS.length; i++) if (Math.abs(SHORE_STEPS[i] - t) < Math.abs(SHORE_STEPS[best] - t)) best = i;
+  return SHORE_STEPS[best];
+}
+function loadShore(c) {
+  if (c < 0 || c > Math.floor(SHORE_TOP / SHORE_CHUNK) || shoreLoad[c]) return;
+  shoreLoad[c] = true;
+  var sc = document.createElement('script');
+  sc.src = 'data/shore/s' + (c < 10 ? '0' : '') + c + '.js';
+  sc.onload = function () { scheduleDraw(); };
+  document.head.appendChild(sc);
+}
+function shoreFor(ts) {
+  if (shoreCache[ts]) return shoreCache[ts];
+  var c = Math.floor(ts / SHORE_CHUNK), d = (window.TP_SHORE || {})[c];
+  if (!d || !d.steps[ts]) { loadShore(c); return null; }
+  var st = d.steps[ts], S = { t: ts, qT: -1 };
+  function rings(it) { return it.r; }
+  function pidOf(it) { return it.p; }
+  S.m = makeLayer(st.m, d.xy, rings, pidOf);
+  S.l = makeLayer(st.l, d.xy, rings, pidOf);
+  S.mAll = S.m.items.map(function (it, i) { return i; });
+  S.lAll = S.l.items.map(function (it, i) { return i; });
+  shoreCache[ts] = S;
+  var keys = Object.keys(shoreCache);
+  if (keys.length > 4) keys.sort(function (a, b) { return Math.abs(a - ts) - Math.abs(b - ts); }).slice(4).forEach(function (k) {
+    if (GL) { if (shoreCache[k].m.set) GL.drop(shoreCache[k].m.set); if (shoreCache[k].l.set) GL.drop(shoreCache[k].l.set); }
+    delete shoreCache[k];
+  });
+  return S;
+}
+function prepShore() {
+  shoreCur = null;
+  if (!layers.shore) return;
+  var ts = shoreNear(T), none = ts === null, el = document.getElementById('shorenone');
+  if (el.hidden !== !none) el.hidden = !none;
+  if (none) { document.getElementById('shorestep').textContent = ''; return; }
+  loadShore(Math.floor(ts / SHORE_CHUNK)); loadShore(Math.floor(clamp(T - SHORE_CHUNK / 2, 0, SHORE_TOP) / SHORE_CHUNK)); loadShore(Math.floor(clamp(T + SHORE_CHUNK / 2, 0, SHORE_TOP) / SHORE_CHUNK));
+  var S = shoreFor(ts);
+  if (!S) return;
+  if (S.qT !== T) { placeLayer(S.m, T); placeLayer(S.l, T); S.qT = T; }
+  shoreCur = S;
+  var txt = 'Map shown: ' + ts + ' Ma' + (ts === Math.round(T) ? '' : ' (nearest to ' + Math.round(T) + ' Ma)');
+  var st = document.getElementById('shorestep'); if (st.textContent !== txt) st.textContent = txt;
+}
+function shoreFill() {
+  var S = shoreCur;
+  if (!S) return;
+  if (!flat) { glFillList(S.m, S.mAll, GLC.shelf); glFillList(S.l, S.lAll, GLC.shore); }
+  else { GL.fillMany(S.m.set, S.mAll, GLC.shelf); GL.fillMany(S.l.set, S.lAll, GLC.shore); }
+}
+function shore2D() {
+  var S = shoreCur;
+  if (!S) return;
+  [[S.m, PAL.shelf], [S.l, PAL.shore]].forEach(function (p) {
+    ctx.beginPath(); p[0].items.forEach(function (it) { path(polyOf(p[0], it)); });
+    ctx.fillStyle = p[1]; ctx.fill('nonzero');
+  });
+}
+
 var W = 1, H = 1, DPR = 1, R0 = 1, CX = 0, CY = 0, narrow = false;
 var rotation = [-20, -10], zoom = 1;
 /* the view: a globe (orthographic) or a flat map (Equal Earth, a rectangular equal-area map or Mercator). In a flat map
@@ -483,7 +658,7 @@ function setFold(k, v) {
 document.querySelectorAll('[data-fold]').forEach(function (b) { b.addEventListener('click', function () { setFold(b.dataset.fold, true); }); });
 document.querySelectorAll('[data-unfold]').forEach(function (b) { b.addEventListener('click', function () { setFold(b.dataset.unfold, false); }); });
 var FX = [0, 0, 0], FY = [0, 0, 0], viewV = [1, 0, 0];
-var layers = { plates: true, bounds: true, crust: true, coast: true, grid: true };
+var layers = { plates: true, bounds: true, crust: true, coast: true, grid: true, places: false, age: false, shore: false };
 
 function resize() {
   W = window.innerWidth; H = window.innerHeight; DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -634,11 +809,13 @@ document.getElementById('projsel').addEventListener('change', function (e) {
 
 var PAL = {
   ocean0: '#123050', ocean1: '#050e1d', crust: '#5a5848', land: '#8c8566', coast: 'rgba(235,228,200,.16)',
+  shelf: '#3d8aa0', shore: '#86a35e',
   rim: 'rgba(150,205,255,.40)', grid: 'rgba(190,215,240,.16)', equator: 'rgba(190,215,240,.34)',
   ridge: '#ff8a5c', sub: '#7fb4ff', other: 'rgba(200,211,227,.75)'
 };
 var GLC = GL ? {
   ocean0: GlobeGL.rgba(PAL.ocean0).slice(0, 3), ocean1: GlobeGL.rgba(PAL.ocean1).slice(0, 3),
+  shelf: GlobeGL.rgba(PAL.shelf), shore: GlobeGL.rgba(PAL.shore),
   crust: GlobeGL.rgba(PAL.crust), land: GlobeGL.rgba(PAL.land), coast: GlobeGL.rgba(PAL.coast), grid: GlobeGL.rgba(PAL.grid), equator: GlobeGL.rgba(PAL.equator)
 } : null;
 /* lines every 15 degrees, which stay put while the plates move under them: latitude here is latitude then */
@@ -737,6 +914,7 @@ function draw() {
   /* without the card, the processor clips every shape: coarser while things move */
   if (!GL || flat) projection.precision(drag || pinch || scrubDrag || playing || fly ? 2 : 0.4);
   place();
+  prepShore();
   var r = R0 * zoom, cx = CX, cy = CY, i;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.clearRect(0, 0, W, H);
@@ -751,6 +929,7 @@ function draw() {
     glf = GL.frameFlat({ kind: KIND[pk], centreLon: -rotation[0], scale: FS, tx: FCX, ty: FTY, latClamp: MERC_LAT, parallel: PARALLEL });
   }
   flatOK = glf;
+  prepAge();
   var want = !flat || glf;
   if (want !== glShown) { glShown = want; glCv.style.display = want ? 'block' : 'none'; }
   if (glf) {
@@ -760,6 +939,7 @@ function draw() {
     if (layers.grid) { GL.drawLines(gridGL, GLC.grid); GL.drawLines(eqGL, GLC.equator); }
     if (layers.crust) GL.fillMany(crustL.set, crustOn, GLC.crust);
     if (layers.coast) { GL.fillMany(coastL.set, coastOn, GLC.land); GL.linesMany(coastL.set, coastOn, GLC.coast); }
+    shoreFill();
     if (layers.bounds && F && F.wide && F.wideOK) {
       var fbs = boundStyles();
       BK.forEach(function (k) { if (F.wide[k]) GL.drawWide(F.wide[k].set, GlobeGL.rgba(fbs.st[k][0]), fbs.st[k][1]); });
@@ -772,6 +952,7 @@ function draw() {
       ctx.restore();
     }
     ctx.beginPath(); flatOutline(); ctx.lineWidth = 1; ctx.strokeStyle = PAL.rim; ctx.stroke();
+    drawPlaces();
     winEnd(win);
     lastDrawMs = performance.now() - t0;
     return;
@@ -787,6 +968,7 @@ function draw() {
     if (layers.bounds && F) drawBounds(F, false);
     ctx.restore();
     ctx.beginPath(); flatOutline(); ctx.lineWidth = 1; ctx.strokeStyle = PAL.rim; ctx.stroke();
+    drawPlaces();
     winEnd(win);
     lastDrawMs = performance.now() - t0;
     return;
@@ -798,11 +980,13 @@ function draw() {
   var wide = false;
   if (GL) {
     GL.frame(FX, FY, cx, cy, r, viewV);
+    prepAge();
     GL.ocean(GLC.ocean0, GLC.ocean1, cx - gr * 0.28, cy - gr * 0.32, gr * 0.06, cx, cy, gr, null);
     if (layers.plates && F && F.plates.set) for (i = 0; i < F.plates.items.length; i++) glFillList(F.plates, [i], GlobeGL.rgba(plateFill(F.plates.items[i], 0.2)));
     if (layers.grid) { GL.drawLines(gridGL, GLC.grid); GL.drawLines(eqGL, GLC.equator); }
     if (layers.crust) glFillList(crustL, crustOn, GLC.crust);
     if (layers.coast) glFillList(coastL, coastOn, GLC.land, GLC.coast);
+    shoreFill();
     if (layers.bounds && F && F.wide && F.wideOK) {
       var bs = boundStyles();
       BK.forEach(function (k) { if (F.wide[k]) GL.drawWide(F.wide[k].set, GlobeGL.rgba(bs.st[k][0]), bs.st[k][1]); });
@@ -817,6 +1001,7 @@ function draw() {
   }
   if (layers.bounds && F) drawBounds(F, wide);
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.lineWidth = 1; ctx.strokeStyle = PAL.rim; ctx.stroke();
+  drawPlaces();
   lastDrawMs = performance.now() - t0;
 }
 function layers2D(F, crustOn, coastOn) {
@@ -827,6 +1012,7 @@ function layers2D(F, crustOn, coastOn) {
     ctx.beginPath(); coastOn.forEach(function (k) { path(polyOf(coastL, coastL.items[k])); });
     ctx.fillStyle = PAL.land; ctx.fill('nonzero'); ctx.strokeStyle = PAL.coast; ctx.lineWidth = 0.6; ctx.stroke();
   }
+  shore2D();
 }
 /* an item at the time shown, as GeoJSON for d3 (the 2D path and hit tests) */
 function polyOf(L, it) {
@@ -923,8 +1109,10 @@ function fmtMa(t) {
 }
 /* a line on the age, while the stories are still to come */
 /* the events: a moment is shown for a few million years either side, a span while it lasts */
-var EVENTS = META.events.filter(function (e) { return e.kind !== 'note'; });
-var FRAME_NOTE = META.events.filter(function (e) { return e.kind === 'note'; })[0];
+var EVENTS = META.events.filter(function (e) { return e.kind !== 'note' && e.kind !== 'deep' && e.kind !== 'disputed'; });
+var DEEPEV = META.events.filter(function (e) { return e.kind === 'deep' || e.kind === 'disputed'; });
+var deepSel = null;
+var NOTES = META.events.filter(function (e) { return e.kind === 'note'; });
 var EV_COL = { plates: '#ff9f7a', life: '#9be08a', climate: '#8fd3ff' };
 function eventsAt(t) {
   return EVENTS.filter(function (e) {
@@ -937,7 +1125,19 @@ function span(e) {
   var a = Math.max(e.t0, e.t1), b = Math.min(e.t0, e.t1);
   return a - b < 0.5 ? f(a) + ' Ma' : f(a) + '–' + (b < 0.005 ? 'today' : f(b) + ' Ma');
 }
+function deepCard(e) {
+  return '<div class="ev"><b style="color:' + (e.kind === 'disputed' ? '#ffd36b' : '#d9b8ff') + '">' + esc(e.title) + '</b> <small>' + esc(span(e)) + '</small><br>' + esc(e.text) +
+    (e.source ? ' <a class="src" href="' + esc(e.source) + '" target="_blank" rel="noopener">Source</a>' : '') + '</div>';
+}
 function tickUI() {
+  if (deepSel) {
+    var ta = Math.max(deepSel.t0, deepSel.t1);
+    document.getElementById('when').textContent = fmtMa(ta);
+    document.getElementById('where').textContent = intervalAt(TS.eons, ta) ? intervalAt(TS.eons, ta)[0] : '';
+    document.getElementById('what').innerHTML = deepCard(deepSel) + '<div class="ev note">The plates cannot be placed this far back, so the globe stays at ' + fmtMa(T_MAX) + ', where the model starts. Choose a time on the scale to go on.</div>';
+    drawScrub();
+    return;
+  }
   document.getElementById('when').textContent = fmtMa(T);
   var parts = [intervalAt(TS.epochs, T), intervalAt(TS.periods, T), intervalAt(TS.eras, T), intervalAt(TS.eons, T)]
     .filter(Boolean).map(function (x) { return x[0]; });
@@ -946,7 +1146,7 @@ function tickUI() {
   ev.slice(0, 3).forEach(function (e) {
     html += '<div class="ev"><b style="color:' + (EV_COL[e.kind] || '#fff') + '">' + esc(e.title) + '</b> <small>' + esc(span(e)) + '</small><br>' + esc(e.text) + (e.source ? ' <a class="src" href="' + esc(e.source) + '" target="_blank" rel="noopener">Source</a>' : '') + '</div>';
   });
-  if (T > 200 && FRAME_NOTE) html += '<div class="ev note">' + esc(FRAME_NOTE.text) + '</div>';
+  NOTES.forEach(function (n) { if (T > (n.from == null ? 200 : n.from)) html += '<div class="ev note">' + esc(n.text) + '</div>'; });
   document.getElementById('what').innerHTML = html;
   drawScrub();
 }
@@ -960,7 +1160,7 @@ function sizeScrub() {
   scrubCv.width = Math.round(SW * DPR); scrubCv.height = Math.round(SH * DPR);
   drawScrub();
 }
-/* rows: the whole of Earth's history in eons above; the billion years the model reaches below, in eras and periods */
+/* rows: the whole of Earth's history in eons above; the 1.8 billion years the model reaches below, in eras and periods */
 var ROW = { deep: [0, 14], era: [24, 12], per: [38, 22], ev: [62, 9], ticks: [74, 14] };
 function xOfMa(t) { return SW * (1 - t / T_MAX); }
 function maOfX(x) { return clamp((1 - x / SW) * T_MAX, 0, T_MAX); }
@@ -994,6 +1194,10 @@ function drawScrub() {
   sctx.strokeStyle = 'rgba(255,255,255,.22)'; sctx.beginPath(); sctx.moveTo(wx, by); sctx.lineTo(0, ROW.era[0]); sctx.moveTo(SW, by); sctx.lineTo(SW, ROW.era[0]); sctx.stroke();
   band(TS.eras, ROW.era[0], ROW.era[1], xOfMa, 0, T_MAX, true);
   band(TS.periods, ROW.per[0], ROW.per[1], xOfMa, 0, T_MAX, true);
+  /* where the plate model changes: Merdith et al. below, Cao et al. above */
+  var jx = Math.round(xOfMa(T_JOIN)) + 0.5;
+  sctx.save(); sctx.strokeStyle = 'rgba(255,255,255,.55)'; sctx.setLineDash([2, 3]);
+  sctx.beginPath(); sctx.moveTo(jx, ROW.era[0]); sctx.lineTo(jx, ROW.ticks[0] + 3); sctx.stroke(); sctx.restore();
   /* events */
   EVENTS.forEach(function (e) {
     var a = Math.max(e.t0, e.t1), b = Math.min(e.t0, e.t1), x0 = xOfMa(a), x1 = xOfMa(b), y = ROW.ev[0] + ROW.ev[1] / 2;
@@ -1003,26 +1207,44 @@ function drawScrub() {
   });
   /* ticks */
   sctx.fillStyle = 'rgba(154,168,192,.85)'; sctx.strokeStyle = 'rgba(154,168,192,.5)'; sctx.font = '10px Inter, sans-serif'; sctx.textAlign = 'center';
-  var step = SW < 500 ? 200 : 100;
+  var step = SW < 500 ? 400 : SW < 900 ? 200 : 100;
   for (var m = 0; m <= T_MAX; m += step) {
     var x = xOfMa(m);
     sctx.beginPath(); sctx.moveTo(x + 0.5, ROW.ticks[0]); sctx.lineTo(x + 0.5, ROW.ticks[0] + 3); sctx.stroke();
     sctx.textAlign = m === 0 ? 'right' : m === T_MAX ? 'left' : 'center';
     sctx.fillText(m === 0 ? 'Today' : m + ' Ma', x, ROW.ticks[0] + 13);
   }
+  /* the oldest things known, before the model starts: filled diamonds, hollow where the date or the event is disputed */
+  DEEPEV.forEach(function (e) {
+    var x = xDeep(Math.max(e.t0, e.t1)), y = ROW.deep[0] + ROW.deep[1] / 2;
+    sctx.beginPath(); sctx.moveTo(x, y - 5); sctx.lineTo(x + 4, y); sctx.lineTo(x, y + 5); sctx.lineTo(x - 4, y); sctx.closePath();
+    sctx.lineWidth = 1.5; sctx.strokeStyle = 'rgba(8,10,18,.9)'; sctx.stroke();
+    if (e.kind === 'disputed') { sctx.fillStyle = 'rgba(8,10,18,.55)'; sctx.fill(); sctx.lineWidth = 1.2; sctx.strokeStyle = '#ffd36b'; sctx.stroke(); }
+    else { sctx.fillStyle = '#d9b8ff'; sctx.fill(); }
+  });
   /* now */
   var nx = xOfMa(T);
   sctx.fillStyle = '#fff'; sctx.fillRect(nx - 1, ROW.era[0] - 3, 2, ROW.per[0] + ROW.per[1] - ROW.era[0] + 6);
   sctx.beginPath(); sctx.moveTo(nx - 5, ROW.era[0] - 8); sctx.lineTo(nx + 5, ROW.era[0] - 8); sctx.lineTo(nx, ROW.era[0] - 2); sctx.closePath(); sctx.fill();
-  var dx = xDeep(T);
+  var dx = xDeep(deepSel ? Math.max(deepSel.t0, deepSel.t1) : T);
   sctx.fillRect(dx - 0.75, ROW.deep[0], 1.5, ROW.deep[1]);
 }
 var scrubDrag = false;
+function deepHit(x) {
+  var best = null, bd = 6;
+  DEEPEV.forEach(function (e) { var d = Math.abs(xDeep(Math.max(e.t0, e.t1)) - x); if (d < bd) { bd = d; best = e; } });
+  return best;
+}
+function selectDeep(e) {
+  stopPlay(); hideTip(); T = T_MAX; deepSel = e; tickUI(); updateHash(); scheduleDraw();
+}
 function scrubTo(e) {
   var b = scrubCv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
   if (!scrubDrag && y < ROW.deep[0] + ROW.deep[1] + 4) {
+    var dh = deepHit(x);
+    if (dh) { selectDeep(dh); return; }
     var td = (1 - x / SW) * DEEP;
-    if (td > T_MAX) { showTip('<b>' + fmtMa(td) + '</b><br><small>The plates can be traced back a billion years. Before that, too little survives to say where the continents lay.</small>', e.clientX, e.clientY - 60); setT(T_MAX); return; }
+    if (td > T_MAX) { showTip('<b>' + fmtMa(td) + '</b><br><small>The model reaches back 1.8 billion years. Before that, too little survives to say where the continents lay.</small>', e.clientX, e.clientY - 60); setT(T_MAX); return; }
     setT(td); return;
   }
   if (y >= ROW.ev[0] - 2 && y < ROW.ev[0] + ROW.ev[1] + 2) {
@@ -1035,9 +1257,16 @@ scrubCv.addEventListener('pointerdown', function (e) { stopPlay(); scrubTo(e); s
 scrubCv.addEventListener('pointermove', function (e) {
   if (scrubDrag) { setT(maOfX(e.clientX - scrubCv.getBoundingClientRect().left)); return; }
   var b = scrubCv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, row = null, t;
-  if (y < ROW.deep[0] + ROW.deep[1]) { t = (1 - x / SW) * DEEP; row = intervalAt(TS.eons, t); }
+  if (y < ROW.deep[0] + ROW.deep[1]) {
+    var dh = deepHit(x);
+    if (dh) { showTip('<b>' + esc(dh.title) + '</b> <small>' + esc(span(dh)) + '</small><br><small>Click for the card</small>', e.clientX, e.clientY - 64); return; }
+    t = (1 - x / SW) * DEEP; row = intervalAt(TS.eons, t);
+  }
   else if (y < ROW.per[0]) { t = maOfX(x); row = intervalAt(TS.eras, t); }
   else if (y < ROW.per[0] + ROW.per[1]) { t = maOfX(x); row = intervalAt(TS.periods, t); }
+  if (Math.abs(x - xOfMa(T_JOIN)) < 4 && y >= ROW.era[0] && y < ROW.ticks[0] + 4 && !EVENTS.some(function (e) { return y >= ROW.ev[0] - 2 && y < ROW.ev[0] + ROW.ev[1] + 2 && Math.abs(xOfMa(Math.max(e.t0, e.t1)) - x) < 6; })) {
+    showTip('<b>1,000 Ma: the model changes</b><br><small>Below this line the plates are from Merdith et al. (2021), above it from Cao et al. (2024). The two disagree here, so the continents jump a little as you cross it.</small>', e.clientX, e.clientY - 80); return;
+  }
   if (y >= ROW.ev[0] - 2 && y < ROW.ev[0] + ROW.ev[1] + 2) {
     var near = EVENTS.filter(function (e) { return Math.abs(xOfMa(Math.max(e.t0, e.t1)) - x) < 6 || (x > xOfMa(Math.max(e.t0, e.t1)) && x < xOfMa(Math.min(e.t0, e.t1))); });
     if (near.length) { showTip(near.slice(0, 3).map(function (e) { return '<b>' + esc(e.title) + '</b> <small>' + esc(span(e)) + '</small>'; }).join('<br>'), e.clientX, e.clientY - 64); return; }
@@ -1050,37 +1279,62 @@ scrubCv.addEventListener('pointerleave', function () { if (!scrubDrag) hideTip()
 scrubCv.addEventListener('wheel', function (e) { e.preventDefault(); stopPlay(); setT(T + (e.deltaY > 0 ? 1 : -1) * (e.shiftKey ? 1 : 5)); }, { passive: false });
 
 function setT(t) {
+  deepSel = null;
   T = Math.round(clamp(t, 0, T_MAX) * 10) / 10;
   tickUI(); updateHash(); scheduleDraw();
 }
 
 /* ------------------------------------------------------------ play */
-var playing = false, rate = 10, playLast = 0;
-function startPlay() {
-  if (T <= 0) T = T_MAX;
+var playing = false, playDir = 1, rate = 10, playLast = 0;
+var PAUSE_D = 'M4 2.5h3v11H4zM9 2.5h3v11H9z';
+function playIcons() {
+  document.getElementById('playicon').setAttribute('d', playing && playDir > 0 ? PAUSE_D : 'M4 2.5v11l9-5.5z');
+  document.getElementById('playbackicon').setAttribute('d', playing && playDir < 0 ? PAUSE_D : 'M12 2.5v11l-9-5.5z');
+}
+function startPlay(dir) {
+  deepSel = null;
+  playDir = dir < 0 ? -1 : 1;
+  if (playDir > 0 ? T <= 0 : T >= T_MAX) { stopPlay(); return; }
   playing = true; playLast = performance.now();
-  document.getElementById('playicon').setAttribute('d', 'M4 2.5h3v11H4zM9 2.5h3v11H9z');
+  playIcons();
   scheduleDraw();
 }
 function stopPlay() {
   playing = false;
-  document.getElementById('playicon').setAttribute('d', 'M4 2.5v11l9-5.5z');
+  playIcons();
 }
 function stepPlay(t) {
   var dt = Math.max(0, Math.min(0.1, (t - playLast) / 1000)); playLast = Math.max(playLast, t);
-  var next = T - rate * dt;
+  var next = T - playDir * rate * dt;
   /* wait for the next frame of plates to arrive rather than run on without boundaries */
   if (!TOPO[chunkOf(nearestFrame(next))]) { loadChunk(chunkOf(nearestFrame(next))); return true; }
-  if (next <= 0) { next = 0; stopPlay(); }
+  if (playDir > 0 && next <= 0) { next = 0; stopPlay(); }
+  if (playDir < 0 && next >= T_MAX) { next = T_MAX; stopPlay(); }
   T = next; tickUI();
   return playing;
 }
-document.getElementById('play').addEventListener('click', function () { if (playing) stopPlay(); else startPlay(); });
+document.getElementById('play').addEventListener('click', function () { if (playing && playDir > 0) stopPlay(); else startPlay(1); });
+document.getElementById('playback').addEventListener('click', function () { if (playing && playDir < 0) stopPlay(); else startPlay(-1); });
+window.addEventListener('keydown', function (e) {
+  if (e.code === 'Space' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    var sp = document.activeElement && document.activeElement.tagName;
+    if (sp === 'SELECT' || sp === 'INPUT' || sp === 'TEXTAREA' || sp === 'BUTTON' || sp === 'A') return;
+    e.preventDefault(); if (playing) stopPlay(); else startPlay((playDir > 0 ? T <= 0 : T >= T_MAX) ? -playDir : playDir);
+    return;
+  }
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  if (e.altKey) return;
+  var el = document.activeElement, tag = el && el.tagName;
+  if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
+  e.preventDefault(); stopPlay();
+  if (e.ctrlKey || e.metaKey) setT(e.key === 'ArrowLeft' ? T_MAX : 0);
+  else setT(T + (e.key === 'ArrowLeft' ? 1 : -1) * (e.shiftKey ? 10 : 1));
+});
 document.getElementById('speed').addEventListener('change', function (e) { rate = +e.target.value; });
 
 /* ------------------------------------------------------------ layers */
 document.querySelectorAll('#layers [data-layer]').forEach(function (b) {
-  b.addEventListener('click', function () { var k = b.dataset.layer; layers[k] = !layers[k]; b.classList.toggle('on', layers[k]); scheduleDraw(); });
+  b.addEventListener('click', function () { var k = b.dataset.layer; layers[k] = !layers[k]; b.classList.toggle('on', layers[k]); if (k === 'age') showAgeKey(); if (k === 'places') document.getElementById('keyplaces').hidden = !layers.places; if (k === 'shore') document.getElementById('shorekey').hidden = !layers.shore; scheduleDraw(); });
 });
 
 /* ------------------------------------------------------------ turning the view */
@@ -1117,13 +1371,57 @@ ANCHORS.forEach(function (a) {
   a.push(best ? best.pid : null);
   if (best) { var o = document.createElement('option'); o.value = a[0]; o.textContent = 'Follow ' + a[0]; document.getElementById('follow').appendChild(o); }
 });
+/* Places followed back: each rides the plate of the smallest piece of crust that holds it today, in the Merdith pieces
+   (up to 1000 Ma) and in the Cao pieces (older), and is shown only while that piece exists in the model */
+var PLACES = [
+  ['Sydney', 151.21, -33.87], ['Perth', 115.86, -31.95], ['Uluru', 131.04, -25.34], ['Auckland', 174.76, -36.85],
+  ['Singapore', 103.82, 1.35], ['Tokyo', 139.69, 35.69], ['Beijing', 116.41, 39.9], ['Mount Everest', 86.93, 27.99],
+  ['Mumbai', 72.88, 19.08], ['Moscow', 37.62, 55.76], ['London', -0.13, 51.51], ['Reykjavik', -21.94, 64.15],
+  ['Cairo', 31.24, 30.04], ['Cape Town', 18.42, -33.92], ['Buenos Aires', -58.38, -34.6], ['Lima', -77.04, -12.05],
+  ['Mexico City', -99.13, 19.43], ['New York', -74.01, 40.71], ['Honolulu', -157.86, 21.31], ['McMurdo Station', 166.67, -77.85]
+].map(function (a) {
+  var P = { name: a[0], ll: [a[1], a[2]], u: unitv([a[1], a[2]]), m: null, c: null }, am = Infinity, ac = Infinity;
+  crustL.items.forEach(function (it) {
+    var cao = it.src.e > T_JOIN + 0.05;
+    if (!cao && it.src.e > 0) return;
+    if (a[1] < it.box[0] || a[1] > it.box[2] || a[2] < it.box[1] || a[2] > it.box[3]) return;
+    if (!d3.geoContains({ type: 'Polygon', coordinates: it.ll }, P.ll)) return;
+    var ar = d3.geoArea({ type: 'Polygon', coordinates: it.ll });
+    if (cao ? ar < ac : ar < am) { if (cao) { ac = ar; P.c = it; } else { am = ar; P.m = it; } }
+  });
+  return P;
+}).filter(function (P) { return P.m || P.c; });
+var qp = [0, 0, 0, 0];
+function placeAt(P, t) {
+  var it = t > T_JOIN ? P.c : P.m;
+  if (!it || !alive(it, t)) return null;
+  var v = rotV(quatAt(it.pid, t, qp, t > T_JOIN), P.u);
+  return llOf(v[0], v[1], v[2]);
+}
+function latText(lat) { var a = Math.abs(lat); return a < 0.5 ? '0\u00b0' : Math.round(a) + '\u00b0' + (lat > 0 ? 'N' : 'S'); }
+function drawPlaces() {
+  if (!layers.places) return;
+  ctx.save();
+  ctx.font = '11.5px Inter, sans-serif'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  PLACES.forEach(function (P) {
+    var ll = placeAt(P, T);
+    if (!ll) return;
+    var sp = projection([ll[0], flat && pk === 'merc' ? clamp(ll[1], -MERC_LAT, MERC_LAT) : ll[1]]);
+    if (!sp || !isFinite(sp[0]) || !isFinite(sp[1])) return;
+    ctx.beginPath(); ctx.arc(sp[0], sp[1], 3.6, 0, 2 * Math.PI); ctx.fillStyle = '#ffd36b'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#1a1408'; ctx.stroke();
+    var txt = P.name + ' ' + latText(ll[1]);
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(5,8,16,.85)'; ctx.strokeText(txt, sp[0] + 7, sp[1]);
+    ctx.fillStyle = '#ffe9b0'; ctx.fillText(txt, sp[0] + 7, sp[1]);
+  });
+  ctx.restore();
+}
 function showFollow() { document.getElementById('follow').value = follow ? follow[0] : ''; }
 document.getElementById('follow').addEventListener('change', function (e) {
   follow = ANCHORS.filter(function (a) { return a[0] === e.target.value; })[0] || null;
   if (follow) { var ll = followLL(); flyTo([-ll[0], -ll[1]]); }
 });
 function followLL() {
-  var v = rotV(quatAt(follow[2], T, [0, 0, 0, 0]), unitv(follow[1]));
+  var v = rotV(quatAt(follow[2], T, [0, 0, 0, 0], T > T_JOIN), unitv(follow[1]));
   return llOf(v[0], v[1], v[2]);
 }
 function stepFollow() {
@@ -1191,7 +1489,7 @@ function hits(L, it, ll) {
 }
 function speedAt(pid, ll, t) {
   /* how far the point moved in the million years before t, in km: km per million years is mm a year */
-  var qa = quatAt(pid, t, [0, 0, 0, 0]), qb = quatAt(pid, Math.min(T_MAX, t + 1), [0, 0, 0, 0]);
+  var af = t > T_JOIN, qa = quatAt(pid, t, [0, 0, 0, 0], af), qb = quatAt(pid, Math.min(T_MAX, t + 1), [0, 0, 0, 0], af);
   var v0 = rotV(qconj(qa), unitv(ll)), a = unitv(ll), b = rotV(qb, v0);
   return 6371 * Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1));
 }
@@ -1254,7 +1552,7 @@ if (startFlat) setMode('flat');
 loadChunk(chunkOf(nearestFrame(T)));
 
 window.TP = {
-  setT: setT, t: function () { return T; }, play: startPlay, stop: stopPlay,
+  setT: setT, t: function () { return T; }, play: startPlay, stop: stopPlay, playDir: function () { return playing ? playDir : 0; },
   setView: function (lon, lat, z) { fly = null; if (flat) { rotation[0] = -lon; pany = panyFor(lat); if (z) zoom = clamp(z, 1, zmax()); } else { rotation = [-lon, -lat]; if (z) zoom = z; } scheduleDraw(); },
   mode: function () { return mode; }, setMode: setMode, proj: function () { return pk; }, fold: setFold, centreLat: centreLat, win: function () { applyProjection(); return winRect(); },
   view: function () { return { mode: mode, proj: pk, zoom: zoom, rotation: rotation.slice(), pany: pany, scale: FS, fcx: FCX, fcy: FCY, fw: FW, fh: FH, ftop: FTop, cx: CX, cy: CY, r0: R0, narrow: narrow }; },
@@ -1265,7 +1563,9 @@ window.TP = {
   renderer: function () { return GL ? GL.renderer() : '2d'; },
   ready: function () { return !!curFrame && curFrame.t === nearestFrame(T); },
   frame: function () { return curFrame && curFrame.t; },
-  layers: layers, project: function (ll) { return projection(ll); },
+  shore: function () { return shoreCur ? { t: shoreCur.t, shelf: shoreCur.m.items.length, land: shoreCur.l.items.length } : null; },
+  places: function (t) { return PLACES.map(function (P) { var ll = placeAt(P, t == null ? T : t); return { name: P.name, ll: ll, plate: (t > T_JOIN ? P.c : P.m) && (t > T_JOIN ? P.c : P.m).pid }; }); },
+  deep: function (i) { if (i == null) return deepSel && deepSel.title; selectDeep(DEEPEV[i]); return DEEPEV.length; }, age: function () { return { shown: ageShown, loaded: Object.keys(ageImgs).length, on: layers.age }; }, layers: layers, project: function (ll) { return projection(ll); },
   bigRings: function () { var out = []; [['coast', coastL], ['crust', crustL]].forEach(function (p) { p[1].items.forEach(function (it, i) { if (alive(it, T) && d3.geoArea(polyOf(p[1], it)) > 2 * Math.PI) out.push([p[0], i, it.pid, it.src.n || '', it.rings.length, d3.geoArea({ type: 'Polygon', coordinates: it.ll })]); }); }); return out; }
 };
 })();
